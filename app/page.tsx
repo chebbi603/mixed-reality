@@ -8,37 +8,38 @@ export default function HomePage() {
       <HeroScene />
       {/* One parent for hero + journal, so the portrait stays docked while the journal scrolls.
           z-10 keeps it above the fixed 3D layer. */}
-      <div className="relative z-10 pt-[max(6.5rem,13svh)]">
+      <div className="relative z-10 pt-[var(--space-8)]">
         <VrAvatarTracker />
 
-        <section className="container-x flex flex-col items-center gap-6 pt-10 pb-[22svh] text-center">
-          <div data-reveal className="flex flex-col items-center gap-4">
-            <span className="label">CSC_5IG01_TP · IP Paris</span>
+        <section className="hero">
+          <div data-reveal className="hero-col">
+            <span className="hero-label">CSC_5IG01_TP · IP Paris</span>
             <h1 className="hero-title">
               Human-Computer Interaction for <em className="accent">Mixed Reality</em>
             </h1>
+            <p className="hero-value">A course journal by Mohamed Ayoub Chebbi</p>
           </div>
-          <div data-reveal className="flex flex-wrap justify-center gap-3">
+          <div data-reveal className="hero-actions">
             <a href="#journal" className="btn">
               Read the journal
             </a>
-            <a href="https://chebbimedayoub.com" target="_blank" rel="noopener noreferrer" className="btn btn--ghost">
-              Check my portfolio ↗
+            <a href="https://chebbimedayoub.com" target="_blank" rel="noopener noreferrer" className="link-cta">
+              Check my portfolio
             </a>
           </div>
         </section>
 
-        <section id="journal" className="container-x mx-auto w-full max-w-4xl scroll-mt-24">
-          <h2 data-reveal className="label mb-6">
+        <section id="journal" className="section">
+          <h2 data-reveal className="section-title">
             Journal
           </h2>
-          <div data-reveal className="flex flex-col gap-3 border-t border-[var(--border)] py-14">
-            <p className="heading text-[1.5rem]">
-              Coming <em className="accent">soon</em>
-            </p>
-            <p className="text-sm text-[var(--text-muted)]">
-              Lecture notes, lab prototypes and experiments from CSC_5IG01_TP will land here.
-            </p>
+          <div className="journal-body">
+            <div data-reveal className="card">
+              <p className="h3">
+                Coming <em className="accent">soon</em>
+              </p>
+              <p className="text">Lecture notes, lab prototypes and experiments from CSC_5IG01_TP will land here.</p>
+            </div>
           </div>
         </section>
       </div>

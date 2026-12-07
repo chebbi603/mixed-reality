@@ -134,7 +134,7 @@ export function VrAvatarTracker() {
         <div data-reveal>
           <div
             ref={frameRef}
-            className="portrait-frame relative aspect-square w-[min(64vw,340px)] origin-top overflow-hidden bg-[#080808]"
+            className="avatar-frame relative aspect-square w-[min(64vw,340px)] origin-top overflow-hidden bg-[#080808]"
           >
             {!loaded && (
               // eslint-disable-next-line @next/next/no-img-element

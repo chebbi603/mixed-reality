@@ -1,40 +1,69 @@
 @import "tailwindcss";
 
-/* Tokens from chebbimedayoub.com (MAC_Portfolio) */
+/* Design tokens: copied from MAC_Portfolio src/index.css. Raw colors, sizes and
+   radii live here only; components use the variables. */
 :root {
+  /* Fonts: Clash Display (variable 200–700) = headings, buttons/CTAs + preloader,
+     Host Grotesk = navbar wordmark, Inter = everything else */
   --font-heading: "Clash Display", sans-serif;
+  --fw-heading: 400;
   --font-body: var(--font-inter), "Inter", sans-serif;
   --font-wordmark: var(--font-host-grotesk), "Host Grotesk", sans-serif;
-  --font-accent: var(--font-instrument-serif), "Instrument Serif", serif;
+  --font-accent: var(--font-instrument-serif), "Instrument Serif", serif; /* italic accent words (.accent) */
 
+  /* Backgrounds */
   --bg: #000;
+  --page-bg: #000;
+  /* Buttons: a shade of the page background, cream text */
+  --tint: color-mix(in srgb, var(--page-bg), var(--text-primary) 14%);
+  --tint-hover: color-mix(in srgb, var(--page-bg), var(--text-primary) 22%);
+  /* Cursor pill backing. Solid: no backdrop blur on this site */
+  --glass: rgb(24, 24, 24);
+
+  /* Text */
   --text-primary: #e0dee1;
   --text-secondary: rgba(224, 222, 225, 0.8);
   --text-muted: rgba(224, 222, 225, 0.5);
-  --border: rgba(224, 222, 225, 0.12);
-  --tint: color-mix(in srgb, var(--bg), var(--text-primary) 14%);
-  --tint-hover: color-mix(in srgb, var(--bg), var(--text-primary) 22%);
-  /* Solid, no backdrop blur */
-  --glass: rgb(24, 24, 24);
+  --text-faint: rgba(224, 222, 225, 0.3);
 
+  /* Lines & fills */
+  --border: rgba(224, 222, 225, 0.15);
+  --border-subtle: rgba(224, 222, 225, 0.08);
+  --surface: rgba(224, 222, 225, 0.03);
+  --surface-hover: rgba(224, 222, 225, 0.06);
+
+  /* Type scale (headings: Clash Display 400; body: Inter 300) */
+  --fs-display: clamp(3rem, 7vw, 7rem);
+  --fs-h1: clamp(2.5rem, 5vw, 4rem);
   --fs-h2: clamp(2rem, 3vw, 3rem);
+  --fs-h3: 1.5rem;
   --fs-body-lg: 1.25rem;
   --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-label: 0.75rem;
+  --lh-heading: 1.1;
+  --lh-body: 1.5;
+
+  /* Shape */
+  --radius: 2px;
+  --radius-pill: 999px;
+
+  /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 1rem;
   --space-4: 1.5rem;
   --space-5: 2rem;
-  --radius: 2px;
-  --radius-pill: 999px;
+  --space-6: 3rem;
+  --space-7: 5rem;
+  --space-8: 8rem;
   --gutter: 3rem;
-  /* CSS twin of SPRING (back.out) in components/Motion.tsx, for hovers */
-  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --container-max-width: 1600px;
 }
 
 @media (max-width: 900px) {
   :root {
-    --gutter: 1.5rem;
+    --gutter: 2rem;
   }
 }
 
@@ -50,9 +79,12 @@ html {
 body {
   margin: 0;
   font-family: var(--font-body);
-  font-weight: 300;
   color: var(--text-primary);
-  background: var(--bg);
+  background-color: var(--bg);
+  -webkit-font-smoothing: subpixel-antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-synthesis: none;
   overflow-x: clip;
 }
 
@@ -61,16 +93,61 @@ a {
   text-decoration: none;
 }
 
-.container-x {
-  padding-inline: var(--gutter);
+/* ---------- Primitives (from MAC_Portfolio src/styles/primitives.css) ---------- */
+.section {
+  position: relative;
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  padding: var(--space-7) 0;
+  box-sizing: border-box;
+  color: var(--text-primary);
+  text-align: left;
 }
 
-.heading {
+.section-title {
+  margin: 0;
+  padding: 0 var(--gutter) var(--space-5);
   font-family: var(--font-heading);
-  font-weight: 400;
-  line-height: 1.08;
+  font-size: var(--fs-display);
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-heading);
+  color: var(--text-primary);
 }
 
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  box-sizing: border-box;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+.h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-heading);
+  color: var(--text-primary);
+}
+
+.text,
+.text-small {
+  margin: 0;
+  max-width: 60rem;
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+}
+.text { font-size: var(--fs-body); }
+.text-small { font-size: var(--fs-small); }
+
+/* Serif italic accent for a word or two inside a line */
 .accent {
   font-family: var(--font-accent);
   font-style: italic;
@@ -78,43 +155,74 @@ a {
 }
 
 .label {
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: var(--fs-label);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
-.link {
-  transition: color 0.3s ease;
-}
-.link:hover {
-  color: var(--text-primary);
-}
-
-/* Buttons (portfolio .btn) */
+/* Actions: .btn for standalone actions, .link-cta for text links. No other button styles. */
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  padding: 0.75rem 1.25rem;
+  padding: var(--space-3) var(--space-5);
   font-family: var(--font-heading);
   font-size: var(--fs-body);
+  font-weight: var(--fw-heading);
   color: var(--text-primary);
   background-color: var(--tint);
-  border: 1px solid transparent;
+  border: none;
   border-radius: var(--radius);
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s;
 }
 .btn:hover {
   background-color: var(--tint-hover);
 }
-.btn--ghost {
-  background-color: transparent;
-  border-color: var(--border);
+
+.link-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-heading);
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--text-faint);
+  transition: text-decoration-color 0.2s ease;
+}
+.link-cta:hover {
+  text-decoration-color: var(--text-primary);
 }
 
-/* Hero title, as on the portfolio: small, semibold Clash Display */
+@media (max-width: 900px) {
+  .card {
+    padding: var(--space-5);
+  }
+}
+
+/* ---------- Hero (type from MAC_Portfolio Hero.css) ---------- */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--gutter);
+  text-align: center;
+}
+
+.hero-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .hero-title {
   margin: 0;
   font-family: var(--font-heading);
@@ -122,14 +230,39 @@ a {
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 .hero-title .accent {
-  font-size: 1.15em;
+  text-transform: none;
 }
 
-/* Portrait: edges feathered into the page so its studio backdrop disappears.
-   --feather is tweened to 0 as it docks (VrAvatarTracker). */
-.portrait-frame {
+.hero-label {
+  font-size: var(--fs-label);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hero-value {
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+/* ---------- Portrait (VrAvatarTracker) ---------- */
+/* Edges feathered into the page so the studio backdrop disappears.
+   --feather is tweened to 0 as it docks. */
+.avatar-frame {
   --feather: 14%;
   -webkit-mask-image:
     linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
@@ -139,6 +272,27 @@ a {
     linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
     linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
   mask-composite: intersect;
+}
+
+/* ---------- Journal ---------- */
+.journal-body {
+  padding: 0 var(--gutter);
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--gutter);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.footer-links {
+  display: flex;
+  gap: var(--space-4);
 }
 
 /* ---------- Navbar (port of MAC_Portfolio Navbar.css) ---------- */
@@ -259,6 +413,7 @@ a {
   margin-right: var(--space-2);
   font-family: var(--font-heading);
   font-size: var(--fs-body);
+  font-weight: var(--fw-heading);
   line-height: 1.25;
 }
 
