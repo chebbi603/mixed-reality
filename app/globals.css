@@ -114,6 +114,33 @@ a {
   border-color: var(--border);
 }
 
+/* Hero title, as on the portfolio: small, semibold Clash Display */
+.hero-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+.hero-title .accent {
+  font-size: 1.15em;
+}
+
+/* Portrait: edges feathered into the page so its studio backdrop disappears.
+   --feather is tweened to 0 as it docks (VrAvatarTracker). */
+.portrait-frame {
+  --feather: 14%;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
+  mask-composite: intersect;
+}
+
 /* ---------- Navbar (port of MAC_Portfolio Navbar.css) ---------- */
 .header {
   position: fixed;

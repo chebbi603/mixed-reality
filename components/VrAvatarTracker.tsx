@@ -11,9 +11,9 @@ gsap.registerPlugin(ScrollTrigger);
 // 5×5 sprite sheet: columns = yaw (left→right), rows = pitch (up→down).
 const GRID = 5;
 const CELL = 448;
-// Docked portrait: 48px circle, centred on the navbar row (logo + scroll ring sit at 24–56px).
-const DOCK_SIZE = 48;
-const DOCK_TOP = 16;
+// Docked portrait: 64px circle, centred on the navbar row (logo + scroll ring sit at 24–56px).
+const DOCK_SIZE = 64;
+const DOCK_TOP = 8;
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
@@ -109,10 +109,11 @@ export function VrAvatarTracker() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         frame,
-        { scale: 1, borderRadius: "1%" },
+        { scale: 1, borderRadius: "1%", "--feather": "14%" },
         {
           scale: () => DOCK_SIZE / frame.offsetWidth,
           borderRadius: "50%",
+          "--feather": "0%", // soft edges while big, crisp circle once docked
           ease: "none",
           scrollTrigger: {
             start: stuckAt,
@@ -133,7 +134,7 @@ export function VrAvatarTracker() {
         <div data-reveal>
           <div
             ref={frameRef}
-            className="relative aspect-square w-[min(64vw,340px)] origin-top overflow-hidden bg-[#080808]"
+            className="portrait-frame relative aspect-square w-[min(64vw,340px)] origin-top overflow-hidden bg-[#080808]"
           >
             {!loaded && (
               // eslint-disable-next-line @next/next/no-img-element
