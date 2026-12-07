@@ -15,8 +15,6 @@ const CELL = 448;
 const DOCK_SIZE = 64;
 const DOCK_TOP = 8;
 
-const smooth = (t: number) => t * t * (3 - 2 * t);
-
 // Renders two siblings (sentinel + sticky wrapper): its parent must span the whole page
 // for the docked portrait to stay pinned.
 export function VrAvatarTracker() {
@@ -28,47 +26,26 @@ export function VrAvatarTracker() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    const row = document.createElement("canvas");
-    row.width = row.height = CELL;
-    const rowCtx = row.getContext("2d");
-    if (!canvas || !ctx || !rowCtx) return;
+    if (!canvas || !ctx) return;
 
     const sprite = new Image();
     sprite.src = withBasePath("/avatar-vr-sprite-5x5.webp");
 
-    const cell = (c: CanvasRenderingContext2D, col: number, r: number, alpha: number) => {
-      c.globalAlpha = alpha;
-      c.drawImage(sprite, col * CELL, r * CELL, CELL, CELL, 0, 0, CELL, CELL);
-    };
+    // Gaze (gx, gy) in [-1, 1] → nearest of the 25 poses. Always one real photo:
+    // cross-fading poses that don't line up ghosts the face.
+    const cellOf = (g: number) => Math.round(gsap.utils.clamp(0, GRID - 1, ((g + 1) / 2) * (GRID - 1)));
 
-    // Bilinear blend of the 4 cells around gaze (gx, gy) in [-1, 1].
-    const draw = (gx: number, gy: number) => {
-      // Clamp: the spring overshoot can push gaze slightly past ±1.
-      const fx = gsap.utils.clamp(0, GRID - 1, ((gx + 1) / 2) * (GRID - 1));
-      const fy = gsap.utils.clamp(0, GRID - 1, ((gy + 1) / 2) * (GRID - 1));
-      const c0 = Math.min(GRID - 2, Math.floor(fx));
-      const r0 = Math.min(GRID - 2, Math.floor(fy));
-      const tx = smooth(fx - c0);
-      const ty = smooth(fy - r0);
-
-      cell(ctx, c0, r0, 1);
-      cell(ctx, c0 + 1, r0, tx);
-      cell(rowCtx, c0, r0 + 1, 1);
-      cell(rowCtx, c0 + 1, r0 + 1, tx);
-      ctx.globalAlpha = ty;
-      ctx.drawImage(row, 0, 0);
-      ctx.globalAlpha = 1;
-    };
-
-    // GSAP eases the gaze toward the pointer; the ticker redraws only while it moves.
+    // GSAP eases the gaze toward the pointer; the ticker redraws only when the pose changes.
     const gaze = { x: 0, y: 0 };
     const toX = gsap.quickTo(gaze, "x", { duration: 0.9, ease: SPRING });
     const toY = gsap.quickTo(gaze, "y", { duration: 0.9, ease: SPRING });
-    let drawn = { x: NaN, y: NaN };
+    let drawn = "";
     const tick = () => {
-      if (!sprite.complete || (gaze.x === drawn.x && gaze.y === drawn.y)) return;
-      draw(gaze.x, gaze.y);
-      drawn = { ...gaze };
+      const col = cellOf(gaze.x);
+      const row = cellOf(gaze.y);
+      if (!sprite.complete || `${col},${row}` === drawn) return;
+      ctx.drawImage(sprite, col * CELL, row * CELL, CELL, CELL, 0, 0, CELL, CELL);
+      drawn = `${col},${row}`;
     };
     gsap.ticker.add(tick);
     sprite.onload = () => setLoaded(true);

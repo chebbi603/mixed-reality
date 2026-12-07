@@ -1,7 +1,8 @@
 "use client";
 
-// 3D layer behind the hero: two VR controllers aiming laser rays at the cursor,
-// over a guardian-style floor grid. The camera tracks page scroll 1:1 at the
+// 3D layer behind the hero: two VR controllers floating at the edges over a
+// guardian-style floor grid. Decoration only: nothing here competes with the
+// cursor or crosses the text. The camera tracks page scroll 1:1 at the
 // portrait's depth (z = 0) and eases toward the cursor, so nearer things move
 // faster than farther ones: real parallax.
 import { useEffect, useRef } from "react";
@@ -17,7 +18,6 @@ const FLOOR_Y = -4;
 
 const additive = { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false } as const;
 
-// Controller in its own space: +z is where it points, the grip runs back toward the holder.
 function controller(mirror: 1 | -1) {
   const g = new THREE.Group();
   const body = new THREE.MeshStandardMaterial({ color: BODY, roughness: 0.45, metalness: 0.3 });
@@ -49,15 +49,8 @@ function controller(mirror: 1 | -1) {
     return b;
   });
 
-  // Laser ray: unit length along +z from the front of the ring; scaled to the target each frame.
-  const rayGeo = new THREE.CylinderGeometry(0.007, 0.007, 1, 8);
-  rayGeo.rotateX(Math.PI / 2);
-  rayGeo.translate(0, 0, 0.5);
-  const ray = new THREE.Mesh(rayGeo, new THREE.MeshBasicMaterial({ color: HOLO, opacity: 0.75, ...additive }));
-  ray.position.set(0, 0.05, 0.4);
-
-  g.add(face, grip, trigger, ring, edge, stick, cap, ray, ...buttons);
-  return { group: g, ray };
+  g.add(face, grip, trigger, ring, edge, stick, cap, ...buttons);
+  return g;
 }
 
 // Quest-style boundary floor: a grid receding to the horizon, fading with fog.
@@ -107,17 +100,10 @@ export function HeroScene() {
     rim.position.set(5, 2, -4);
     scene.add(key, rim, floor(), dust(360));
 
-    // Hit marker where both rays land
-    const hit = new THREE.Mesh(
-      new THREE.RingGeometry(0.07, 0.1, 40),
-      new THREE.MeshBasicMaterial({ color: HOLO, opacity: 0.9, side: THREE.DoubleSide, ...additive }),
-    );
-    scene.add(hit);
-
-    // Held low on each side, like your own hands in a headset. sx/sy: screen position at scroll 0.
+    // Floating beside the portrait, clear of the text. sx/sy: screen position at scroll 0.
     const hands = [
-      { ...controller(1), sx: 0.52, sy: -0.15, z: 3.2, phase: 0 },
-      { ...controller(-1), sx: -0.52, sy: -0.2, z: 2.6, phase: 2 },
+      { group: controller(1), sx: 0.56, sy: 0.4, z: 2.5, rot: [0.5, -0.6, -0.35], phase: 0 },
+      { group: controller(-1), sx: -0.6, sy: 0.12, z: 1, rot: [0.3, 0.7, 0.4], phase: 2 },
     ];
     hands.forEach((h) => scene.add(h.group));
 
@@ -132,12 +118,12 @@ export function HeroScene() {
       hands.forEach((hand) => {
         const hh = halfH(CAM_Z - hand.z);
         hand.group.userData.base = new THREE.Vector3(hand.sx * hh * camera.aspect, hand.sy * hh, hand.z);
-        hand.group.scale.setScalar(fit * 0.7);
+        hand.group.scale.setScalar(fit * 0.8);
       });
     };
     resize();
 
-    // Cursor → eased, slightly springy aim (NDC, y down)
+    // Cursor → eased, slightly springy camera drift (NDC, y down)
     const look = { x: 0, y: 0 };
     const toX = gsap.quickTo(look, "x", { duration: 1.2, ease: SPRING });
     const toY = gsap.quickTo(look, "y", { duration: 1.2, ease: SPRING });
@@ -147,11 +133,6 @@ export function HeroScene() {
       toY((e.clientY / window.innerHeight) * 2 - 1);
     };
 
-    const raycaster = new THREE.Raycaster();
-    const aimPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); // z = 0, the portrait's depth
-    const ndc = new THREE.Vector2();
-    const target = new THREE.Vector3();
-    const tip = new THREE.Vector3();
     const start = performance.now();
 
     const tick = () => {
@@ -166,22 +147,16 @@ export function HeroScene() {
       const scrollY = -window.scrollY * ((2 * halfH(CAM_Z)) / vh);
       camera.position.set(look.x * 0.9, scrollY - look.y * 0.6, CAM_Z);
       camera.lookAt(0, scrollY, 0);
-      camera.updateMatrixWorld();
 
-      // Where the cursor points on the z = 0 plane
-      raycaster.setFromCamera(ndc.set(look.x, -look.y), camera);
-      if (!raycaster.ray.intersectPlane(aimPlane, target)) target.set(0, scrollY, 0);
-      hit.position.copy(target);
-      hit.lookAt(camera.position);
-
+      // Idle float, plus a slight turn toward the cursor
       hands.forEach((h) => {
         const base = h.group.userData.base as THREE.Vector3;
-        h.group.position.set(base.x, base.y + Math.sin(t * 0.8 + h.phase) * 0.06, base.z);
-        h.group.lookAt(target);
-        h.group.rotateZ(Math.sin(t * 0.6 + h.phase) * 0.06); // a hand is never perfectly still
-        h.group.updateMatrixWorld();
-        h.ray.getWorldPosition(tip);
-        h.ray.scale.z = tip.distanceTo(target) / h.group.scale.x;
+        h.group.position.set(base.x, base.y + Math.sin(t * 0.8 + h.phase) * 0.1, base.z);
+        h.group.rotation.set(
+          h.rot[0] + look.y * 0.25 + Math.sin(t * 0.6 + h.phase) * 0.05,
+          h.rot[1] + look.x * 0.25,
+          h.rot[2],
+        );
       });
 
       renderer.render(scene, camera);
