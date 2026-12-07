@@ -1,13 +1,14 @@
-import Link from "next/link";
-import { BLOG_POSTS } from "@/lib/posts";
 import { SiteShell } from "@/components/SiteShell";
+import { HeroScene } from "@/components/HeroScene";
 import { VrAvatarTracker } from "@/components/VrAvatarTracker";
 
 export default function HomePage() {
   return (
     <SiteShell>
-      {/* One parent for hero + journal, so the portrait stays docked while the journal scrolls */}
-      <div className="pt-[max(6.5rem,13svh)]">
+      <HeroScene />
+      {/* One parent for hero + journal, so the portrait stays docked while the journal scrolls.
+          z-10 keeps it above the fixed 3D layer. */}
+      <div className="relative z-10 pt-[max(6.5rem,13svh)]">
         <VrAvatarTracker />
 
         <section className="container-x flex flex-col items-center gap-6 pt-10 pb-[22svh] text-center">
@@ -31,34 +32,14 @@ export default function HomePage() {
           <h2 data-reveal className="label mb-6">
             Journal
           </h2>
-          <ul>
-            {BLOG_POSTS.map((post) => {
-              const row = (
-                <>
-                  <span className="label w-20 shrink-0">{post.week}</span>
-                  <span className="heading row-title flex-1 text-xl">{post.title}</span>
-                  <span className="text-sm text-[var(--text-muted)]">{post.date}</span>
-                </>
-              );
-              return (
-                <li key={post.slug} data-reveal className="border-t border-[var(--border)]">
-                  {post.status === "published" ? (
-                    <Link
-                      href={`/posts/${post.slug}/`}
-                      className="row"
-                      data-cursor="custom"
-                      data-cursor-text="Read"
-                      data-cursor-icon="true"
-                    >
-                      {row}
-                    </Link>
-                  ) : (
-                    <div className="row opacity-40">{row}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <div data-reveal className="flex flex-col gap-3 border-t border-[var(--border)] py-14">
+            <p className="heading text-[clamp(2rem,4vw,3rem)]">
+              Coming <em className="accent">soon</em>
+            </p>
+            <p className="text-[var(--text-muted)]">
+              Lecture notes, lab prototypes and experiments from CSC_5IG01_TP will land here.
+            </p>
+          </div>
         </section>
       </div>
     </SiteShell>

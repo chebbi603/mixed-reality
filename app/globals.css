@@ -114,20 +114,6 @@ a {
   border-color: var(--border);
 }
 
-/* Journal rows */
-.row {
-  display: flex;
-  align-items: baseline;
-  gap: 1.5rem;
-  padding: 1.5rem 0;
-}
-.row-title {
-  transition: transform 0.6s var(--spring);
-}
-a.row:hover .row-title {
-  transform: translateX(0.75rem);
-}
-
 /* ---------- Navbar (port of MAC_Portfolio Navbar.css) ---------- */
 .header {
   position: fixed;
