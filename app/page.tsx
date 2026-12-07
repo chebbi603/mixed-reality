@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
 import { HeroScene } from "@/components/HeroScene";
 import { VrAvatarTracker } from "@/components/VrAvatarTracker";
+import { formatPostDate, POSTS } from "@/lib/posts";
 
 export default function HomePage() {
   return (
@@ -34,12 +36,25 @@ export default function HomePage() {
             Journal
           </h2>
           <div className="journal-body">
-            <div data-reveal className="card">
-              <p className="h3">
-                Coming <em className="accent">soon</em>
-              </p>
-              <p className="text">Lecture notes, lab prototypes and experiments from CSC_5IG01_TP will land here.</p>
-            </div>
+            {POSTS.length === 0 ? (
+              <div data-reveal className="card">
+                <p className="h3">
+                  Coming <em className="accent">soon</em>
+                </p>
+                <p className="text">Lecture notes, lab prototypes and experiments from CSC_5IG01_TP will land here.</p>
+              </div>
+            ) : (
+              POSTS.map((post) => (
+                <Link key={post.slug} href={`/posts/${post.slug}`} data-reveal className="card journal-card">
+                  <span className="label">
+                    {post.label} · {formatPostDate(post.date)}
+                  </span>
+                  <p className="h3">{post.title}</p>
+                  <p className="text">{post.summary}</p>
+                  <span className="link-cta">Read</span>
+                </Link>
+              ))
+            )}
           </div>
         </section>
       </div>
