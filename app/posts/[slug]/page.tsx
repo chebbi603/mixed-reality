@@ -1,98 +1,49 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { IconArrowLeft } from "@tabler/icons-react";
 import { getPostBySlug, getPublishedPosts } from "@/lib/posts";
 import { SiteShell } from "@/components/SiteShell";
+
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return getPublishedPosts().map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const post = getPostBySlug(slug);
-  if (!post) return { title: "Entry Not Found | Mixed Reality" };
-  return {
-    title: `${post.title} | Mixed Reality`,
-    description: post.summary,
-  };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const post = getPostBySlug((await params).slug);
+  if (!post) return { title: "Not found | Mixed Reality" };
+  return { title: `${post.title} | Mixed Reality`, description: post.summary };
 }
 
-export default async function PostPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const post = getPostBySlug(slug);
-
-  if (!post || post.status !== "published") {
-    notFound();
-  }
+export default async function PostPage({ params }: Props) {
+  const post = getPostBySlug((await params).slug);
+  if (!post || post.status !== "published") notFound();
 
   return (
     <SiteShell>
-      <article className="section pt-32 max-w-4xl">
-        <Link
-          href="/#journal"
-          className="inline-flex items-center gap-2 label hover:text-[var(--text-primary)] transition-colors mb-10"
-        >
-          <IconArrowLeft size={15} stroke={1.6} />
-          <span>Back to journal</span>
-        </Link>
-
-        <header className="flex flex-col gap-5 pb-10 border-b border-[var(--border)]">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="badge">{post.week}</span>
-            <span className="label">{post.category}</span>
-            <span className="font-mono text-xs text-[var(--text-muted)]">
-              {post.date} · {post.readTime}
-            </span>
-          </div>
-
-          <h1 className="h1">{post.title}</h1>
-          <p className="lead">{post.summary}</p>
-
-          <div className="flex flex-wrap gap-2 pt-1">
-            {post.tags.map((tag) => (
-              <span key={tag} className="badge badge--muted">
-                {tag}
-              </span>
-            ))}
-          </div>
+      <article className="container-x mx-auto w-full max-w-3xl pt-40">
+        <header data-reveal className="flex flex-col gap-5 pb-12">
+          <Link href="/" className="label link w-fit">
+            ← Journal
+          </Link>
+          <span className="label">
+            {post.week} · {post.date}
+          </span>
+          <h1 className="heading text-[clamp(2.25rem,4.5vw,3.75rem)]">{post.title}</h1>
+          <p className="text-lg text-[var(--text-secondary)]">{post.summary}</p>
         </header>
 
-        <div className="mt-12 flex flex-col gap-12">
-          {post.sections?.map((sec) => (
-            <section key={sec.heading} className="flex flex-col gap-4">
-              <h2 className="h2">{sec.heading}</h2>
-              {sec.paragraphs.map((paragraph, idx) => (
-                <p key={idx} className="lead">
-                  {paragraph}
-                </p>
-              ))}
-            </section>
-          ))}
-        </div>
-
-        <div className="mt-16 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between">
-          <Link href="/" className="link-cta text-sm">
-            ← Return to spatial avatar
-          </Link>
-          <a
-            href="https://chebbimedayoub.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="label hover:text-[var(--text-primary)] transition-colors"
-          >
-            chebbimedayoub.com
-          </a>
-        </div>
+        {post.sections?.map((sec) => (
+          <section key={sec.heading} data-reveal className="flex flex-col gap-4 pb-12">
+            <h2 className="heading text-2xl">{sec.heading}</h2>
+            {sec.paragraphs.map((p, i) => (
+              <p key={i} className="text-lg leading-relaxed text-[var(--text-secondary)]">
+                {p}
+              </p>
+            ))}
+          </section>
+        ))}
       </article>
     </SiteShell>
   );

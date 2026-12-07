@@ -2,51 +2,37 @@ export interface BlogPost {
   slug: string;
   week: string;
   title: string;
-  accentWord?: string;
   date: string;
-  readTime: string;
-  category: "Setup" | "Lecture" | "Lab" | "Prototype";
   status: "published" | "upcoming";
   summary: string;
-  tags: string[];
-  sections?: {
-    heading: string;
-    paragraphs: string[];
-  }[];
+  sections?: { heading: string; paragraphs: string[] }[];
 }
 
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "hello-mixed-reality",
     week: "Week 00",
-    title: "Setting up the Mixed Reality Journal",
-    accentWord: "Mixed Reality",
+    title: "Setting up the journal",
     date: "2026-12-07",
-    readTime: "2 min read",
-    category: "Setup",
     status: "published",
-    summary:
-      "Initializing the course blog with a static Next.js pipeline on GitHub Pages and a 9-angle cursor-tracking VR portrait.",
-    tags: ["Next.js", "GitHub Pages", "Spatial UI", "Gaze Tracking"],
+    summary: "A static Next.js blog on GitHub Pages, and a portrait that looks where you point.",
     sections: [
       {
         heading: "Why this blog exists",
         paragraphs: [
-          "This space documents my weekly lectures, lab prototypes, and design experiments for the Virtual & Mixed Reality course in the M1 Interaction, Graphics & Design programme at IP Paris.",
-          "Rather than treating course logs as static slides, every post lives here in the open—built with the same editorial typography, dark time-of-day palettes, and tactile cursor interactions as chebbimedayoub.com.",
+          "This is where I document lectures, lab prototypes, and design experiments for the Virtual & Mixed Reality course in the M1 Interaction, Graphics & Design programme at IP Paris.",
         ],
       },
       {
-        heading: "The cursor-tracking VR avatar",
+        heading: "The portrait",
         paragraphs: [
-          "The portrait in the hero is composed from nine directional studio angles arranged in a 3×3 yaw/pitch grid (up-left through down-right). As your pointer moves across the viewport, a damped spring tracks the vector from the portrait center to the cursor and blends instantaneously into the matching gaze cell.",
-          "Subtle 3D perspective tilt and a visor specular reflection reinforce the sense of physical head orientation without heavy WebGL overhead—keeping the site lightweight and instant to load on GitHub Pages.",
+          "The portrait on the home page is a 5×5 grid of head angles. The cursor position picks a point on that grid, and the four nearest angles are blended on a canvas, so the head turns continuously instead of snapping between poses.",
         ],
       },
       {
         heading: "What comes next",
         paragraphs: [
-          "Each week I will publish notes, interaction sketches, hardware takeaways, and live demos as the class progresses from spatial perception and locomotion to full mixed-reality prototyping.",
+          "Weekly notes, sketches, and demos as the course moves from perception and locomotion to mixed-reality prototyping.",
         ],
       },
     ],
@@ -54,38 +40,26 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "spatial-perception-presence",
     week: "Week 01",
-    title: "Perception, Stereopsis & Presence",
+    title: "Perception, stereopsis & presence",
     date: "Upcoming",
-    readTime: "—",
-    category: "Lecture",
     status: "upcoming",
-    summary:
-      "Notes on depth cues, binocular disparity, latency budgets, and what makes a virtual space feel inhabited.",
-    tags: ["Perception", "Presence", "Optics"],
+    summary: "Depth cues, binocular disparity, latency, and what makes a virtual space feel inhabited.",
   },
   {
     slug: "spatial-interaction-locomotion",
     week: "Week 02",
-    title: "3D Selection, Manipulation & Locomotion",
+    title: "Selection, manipulation & locomotion",
     date: "Upcoming",
-    readTime: "—",
-    category: "Lab",
     status: "upcoming",
-    summary:
-      "Hands-on experiments with raycasting, direct hand tracking, teleportation comfort, and spatial affordances.",
-    tags: ["Hand Tracking", "Locomotion", "UX"],
+    summary: "Raycasting, hand tracking, teleportation comfort, and spatial affordances.",
   },
   {
     slug: "mixed-reality-prototype",
     week: "Week 03",
-    title: "Passthrough & Mixed Reality Prototyping",
+    title: "Passthrough & mixed reality prototyping",
     date: "Upcoming",
-    readTime: "—",
-    category: "Prototype",
     status: "upcoming",
-    summary:
-      "Bridging physical space and digital layers with scene understanding, anchors, and human-centered spatial UI.",
-    tags: ["Passthrough", "Anchors", "Prototyping"],
+    summary: "Scene understanding, anchors, and spatial UI over the physical world.",
   },
 ];
 
