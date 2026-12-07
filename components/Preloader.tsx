@@ -110,7 +110,7 @@ export function Preloader({ onLoadComplete }: { onLoadComplete: () => void }) {
   if (done) return null;
 
   return (
-    <div className="preloader-container" ref={container}>
+    <div className="preloader-container" ref={container} aria-hidden="true">
       <svg className="preloader-frame" aria-hidden="true">
         <rect width="100%" height="100%" className="preloader-frame-track" />
         <rect ref={frame} width="100%" height="100%" pathLength="100" className="preloader-frame-bar" />

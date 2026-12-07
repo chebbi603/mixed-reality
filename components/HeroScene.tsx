@@ -143,6 +143,8 @@ export function HeroScene() {
       if (fade === 0) return;
 
       const t = still ? 0 : (performance.now() - start) / 1000;
+      // Idle float settles within 5 s (WCAG 2.2.2); cursor and scroll still move them
+      const idle = Math.max(0, 1 - t / 5);
       // 1 px of scroll = 1 px of movement at z = 0
       const scrollY = -window.scrollY * ((2 * halfH(CAM_Z)) / vh);
       camera.position.set(look.x * 0.9, scrollY - look.y * 0.6, CAM_Z);
@@ -151,9 +153,9 @@ export function HeroScene() {
       // Idle float, plus a slight turn toward the cursor
       hands.forEach((h) => {
         const base = h.group.userData.base as THREE.Vector3;
-        h.group.position.set(base.x, base.y + Math.sin(t * 0.8 + h.phase) * 0.1, base.z);
+        h.group.position.set(base.x, base.y + Math.sin(t * 0.8 + h.phase) * 0.1 * idle, base.z);
         h.group.rotation.set(
-          h.rot[0] + look.y * 0.25 + Math.sin(t * 0.6 + h.phase) * 0.05,
+          h.rot[0] + look.y * 0.25 + Math.sin(t * 0.6 + h.phase) * 0.05 * idle,
           h.rot[1] + look.x * 0.25,
           h.rot[2],
         );

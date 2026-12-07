@@ -1,15 +1,7 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
-import {
-  BystanderFix,
-  BystanderRisk,
-  BystanderSetup,
-  DodgeFix,
-  DodgeRisk,
-  DodgeSetup,
-} from "@/components/CollisionDiagrams";
+import { BystanderFix, BystanderToday, DodgeFix, DodgeToday } from "@/components/CollisionBoards";
 import { formatPostDate, getPost } from "@/lib/posts";
 
 const post = getPost("vr-collisions");
@@ -18,15 +10,6 @@ export const metadata: Metadata = {
   title: `${post.title} | HCI for Mixed Reality`,
   description: post.summary,
 };
-
-function Frame({ caption, children }: { caption: string; children: ReactNode }) {
-  return (
-    <figure className="story-frame">
-      {children}
-      <figcaption>{caption}</figcaption>
-    </figure>
-  );
-}
 
 export default function VrCollisionsPost() {
   return (
@@ -56,7 +39,7 @@ export default function VrCollisionsPost() {
             and took two collisions that Beat Saber sets up on its own. One is another person walking into the swing. The other is me stepping into the furniture.
           </p>
           <p>
-            Before a song, the headset asks you to draw a boundary on the floor. That boundary is the guardian. It misses these two in different ways. Each storyboard below is the same room from above: the setup, the hit, then that moment with the change I would make. Dashed blue is the guardian. Red is the impact.
+            Before a song, the headset asks you to draw a boundary on the floor. That boundary is the guardian. It misses these two in different ways. Each scenario below gets two boards: how the moment plays out today, and the same moment with the change I would make. The dot walks through what the headset decides. Red is the impact.
           </p>
         </section>
 
@@ -68,16 +51,9 @@ export default function VrCollisionsPost() {
           <p>
             The guardian stores one rectangle from setup. A body that steps inside it never crosses a line, so nothing fires. Quest Space Sense and Vision Pro&apos;s breakthrough already draw an outline when a person gets close. The outline names them and stops there. It never says how soon the saber arrives, and the person outside still has no signal.
           </p>
-          <div className="storyboard">
-            <Frame caption="Mid-song, swings wide, bystander outside">
-              <BystanderSetup />
-            </Frame>
-            <Frame caption="They step into the backhand">
-              <BystanderRisk />
-            </Frame>
-            <Frame caption="Outline, passthrough, pause, and a ring they can see">
-              <BystanderFix />
-            </Frame>
+          <div className="boards">
+            <BystanderToday />
+            <BystanderFix />
           </div>
           <p>
             I would grade what I see by time to contact, and give the other person something they can read without a headset.
@@ -98,16 +74,9 @@ export default function VrCollisionsPost() {
           <p>
             The guardian grid fades in by distance to the line. Speed is ignored. A fast dodge covers the last half-metre before the grid is any use, and the grid is only a picture. It is also easy to turn off. With it off, a fast song has no warning at all.
           </p>
-          <div className="storyboard">
-            <Frame caption="A wall forces a dodge toward the TV">
-              <DodgeSetup />
-            </Frame>
-            <Frame caption="Momentum crosses the line before the grid appears">
-              <DodgeRisk />
-            </Frame>
-            <Frame caption="Warn from where you will be, and send the next wall back">
-              <DodgeFix />
-            </Frame>
+          <div className="boards">
+            <DodgeToday />
+            <DodgeFix />
           </div>
           <p>
             I would trigger the warning on time. If my speed puts a hand or my head on the TV in under half a second, the controller buzzes now, with a short tone, while I can still plant a foot. The picture marks where I am about to be.
