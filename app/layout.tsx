@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Host_Grotesk, Inter } from "next/font/google";
+import { Host_Grotesk, Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -16,9 +16,18 @@ const hostGrotesk = Host_Grotesk({
   display: "swap",
 });
 
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["italic"],
+  variable: "--font-instrument-serif",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Mixed Reality | Mohamed Ayoub Chebbi",
-  description: "Virtual & Mixed Reality course journal by Mohamed Ayoub Chebbi at IP Paris.",
+  title: "HCI for Mixed Reality | Mohamed Ayoub Chebbi",
+  description:
+    "Course journal for CSC_5IG01_TP, Human-Computer Interaction for Mixed Reality, by Mohamed Ayoub Chebbi at IP Paris.",
 };
 
 const CLASH_DISPLAY_URL =
@@ -26,7 +35,7 @@ const CLASH_DISPLAY_URL =
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${hostGrotesk.variable} antialiased`}>
+    <html lang="en" className={`${inter.variable} ${hostGrotesk.variable} ${instrumentSerif.variable} antialiased`}>
       <head>
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={CLASH_DISPLAY_URL} />
         <style>{`
@@ -38,7 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           }
         `}</style>
         <noscript>
-          <style>{`[data-reveal] { visibility: visible !important; }`}</style>
+          <style>{`[data-reveal] { visibility: visible !important; } .preloader-container { display: none; }`}</style>
         </noscript>
       </head>
       <body>{children}</body>

@@ -5,14 +5,28 @@
   --font-heading: "Clash Display", sans-serif;
   --font-body: var(--font-inter), "Inter", sans-serif;
   --font-wordmark: var(--font-host-grotesk), "Host Grotesk", sans-serif;
+  --font-accent: var(--font-instrument-serif), "Instrument Serif", serif;
 
   --bg: #000;
   --text-primary: #e0dee1;
   --text-secondary: rgba(224, 222, 225, 0.8);
   --text-muted: rgba(224, 222, 225, 0.5);
   --border: rgba(224, 222, 225, 0.12);
+  --tint: color-mix(in srgb, var(--bg), var(--text-primary) 14%);
+  --tint-hover: color-mix(in srgb, var(--bg), var(--text-primary) 22%);
+  /* Solid, no backdrop blur */
+  --glass: rgb(24, 24, 24);
 
+  --fs-h2: clamp(2rem, 3vw, 3rem);
+  --fs-body-lg: 1.25rem;
+  --fs-body: 1rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
   --radius: 2px;
+  --radius-pill: 999px;
   --gutter: 3rem;
   /* CSS twin of SPRING (back.out) in components/Motion.tsx, for hovers */
   --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
@@ -57,6 +71,12 @@ a {
   line-height: 1.08;
 }
 
+.accent {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+}
+
 .label {
   font-size: 0.75rem;
   font-weight: 500;
@@ -70,6 +90,28 @@ a {
 }
 .link:hover {
   color: var(--text-primary);
+}
+
+/* Buttons (portfolio .btn) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-heading);
+  font-size: var(--fs-body);
+  color: var(--text-primary);
+  background-color: var(--tint);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  transition: background-color 0.2s ease;
+}
+.btn:hover {
+  background-color: var(--tint-hover);
+}
+.btn--ghost {
+  background-color: transparent;
+  border-color: var(--border);
 }
 
 /* Journal rows */
@@ -86,48 +128,223 @@ a.row:hover .row-title {
   transform: translateX(0.75rem);
 }
 
-/* Navbar */
-.navbar {
+/* ---------- Navbar (port of MAC_Portfolio Navbar.css) ---------- */
+.header {
   position: fixed;
-  inset: 0 0 auto;
+  top: 0;
+  left: 0;
   z-index: 50;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 1.5rem var(--gutter);
+  padding: var(--space-4) var(--gutter);
+  pointer-events: none;
 }
 
-.wordmark {
+.header-brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.header-logo {
+  scale: 0.65;
+  transform-origin: left center;
+  position: relative;
+  z-index: 1;
+}
+
+/* Wordmark sits over the logo; letters collapse into it */
+.header-wordmark {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  overflow: hidden; /* masks the rise-in */
   font-family: var(--font-wordmark);
+  font-size: var(--fs-body-lg);
+  line-height: 1.05;
+  white-space: nowrap;
+  color: var(--text-primary);
+  pointer-events: auto;
+}
+.wordmark-char {
+  display: inline-block;
+}
+.wordmark-light {
+  font-weight: 300;
+}
+.wordmark-bold {
+  font-weight: 800;
 }
 
+.scroll-progress-wrap {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--gutter);
+  z-index: 50;
+  pointer-events: none;
+}
 .scroll-progress-track {
   stroke: var(--border);
 }
 .scroll-progress-fill {
   stroke: var(--text-primary);
   stroke-linecap: round;
+  transition: stroke-dashoffset 0.15s ease-out;
 }
 
-/* Cursor (positioned by GSAP in components/Cursor.tsx) */
-.cursor {
+/* ---------- iPad cursor (port of MAC_Portfolio iPadCursor.css) ---------- */
+.ipad-cursor {
   position: fixed;
-  top: -7px;
-  left: -7px;
-  z-index: 100;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--text-primary);
+  top: 0;
+  left: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+  background-color: var(--text-primary);
+  border-radius: var(--radius-pill);
+  transform: translate(-50%, -50%);
   mix-blend-mode: difference;
   pointer-events: none;
-  visibility: hidden;
 }
 
+/* Over [data-cursor="custom"]: a tinted button in a mini dock */
+.ipad-cursor.custom-mode {
+  box-sizing: border-box;
+  padding: var(--space-1);
+  mix-blend-mode: normal;
+  background-color: var(--glass) !important;
+  border: 1px solid var(--border);
+}
+
+.ipad-cursor-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+  white-space: nowrap;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+.ipad-cursor.custom-mode .ipad-cursor-content {
+  opacity: 1;
+  transform: scale(1);
+  flex-shrink: 0;
+  padding: var(--space-3);
+  background-color: var(--tint);
+  border-radius: var(--radius);
+}
+.ipad-cursor-text {
+  margin-right: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--fs-body);
+  line-height: 1.25;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ipad-cursor {
+    display: none;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   body.has-custom-cursor,
   body.has-custom-cursor * {
     cursor: none !important;
+  }
+}
+
+/* ---------- Preloader (port of MAC_Portfolio Preloader.css) ---------- */
+.preloader-container {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--bg);
+  /* Wipe away: what's left sits below and right of a soft diagonal edge */
+  --wipe: -20%;
+  -webkit-mask-image: linear-gradient(135deg, transparent calc(var(--wipe) - 15%), #000 calc(var(--wipe) + 15%));
+  mask-image: linear-gradient(135deg, transparent calc(var(--wipe) - 15%), #000 calc(var(--wipe) + 15%));
+}
+
+.preloader-content,
+.preloader-frame {
+  /* Reveal in: shown above and left of a soft diagonal edge */
+  --reveal: -20%;
+  -webkit-mask-image: linear-gradient(135deg, #000 calc(var(--reveal) - 15%), transparent calc(var(--reveal) + 15%));
+  mask-image: linear-gradient(135deg, #000 calc(var(--reveal) - 15%), transparent calc(var(--reveal) + 15%));
+}
+
+.preloader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-3);
+  text-align: center;
+}
+
+.preloader-title {
+  margin: 0;
+  display: flex;
+  overflow: hidden; /* masks the rise-in */
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.preloader-char {
+  display: inline-block;
+}
+
+.preloader-desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.preloader-role {
+  font-size: var(--fs-body);
+  color: var(--text-secondary);
+}
+
+/* Thin inset frame: faint track, load progress drawn over it */
+.preloader-frame {
+  position: absolute;
+  inset: var(--space-5);
+  width: calc(100% - 2 * var(--space-5));
+  height: calc(100% - 2 * var(--space-5));
+  overflow: visible;
+  pointer-events: none;
+}
+.preloader-frame rect {
+  fill: none;
+  stroke-width: 0.75;
+}
+.preloader-frame-track {
+  stroke: var(--text-muted);
+  opacity: 0.15;
+}
+.preloader-frame-bar {
+  stroke: var(--text-secondary);
+  opacity: 0.85;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+@media (max-width: 639px) {
+  .preloader-frame {
+    inset: 16px;
+    width: calc(100% - 32px);
+    height: calc(100% - 32px);
   }
 }
 

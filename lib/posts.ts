@@ -20,7 +20,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Why this blog exists",
         paragraphs: [
-          "This is where I document lectures, lab prototypes, and design experiments for the Virtual & Mixed Reality course in the M1 Interaction, Graphics & Design programme at IP Paris.",
+          "This is where I document lectures, lab prototypes, and design experiments for CSC_5IG01_TP, Human-Computer Interaction for Mixed Reality, at IP Paris.",
         ],
       },
       {

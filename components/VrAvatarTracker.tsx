@@ -2,17 +2,27 @@
 
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { withBasePath } from "@/lib/basePath";
 import { SPRING } from "./Motion";
+
+gsap.registerPlugin(ScrollTrigger);
 
 // 5×5 sprite sheet: columns = yaw (left→right), rows = pitch (up→down).
 const GRID = 5;
 const CELL = 448;
+// Docked portrait: 48px circle, centred on the navbar row (logo + scroll ring sit at 24–56px).
+const DOCK_SIZE = 48;
+const DOCK_TOP = 16;
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
+// Renders two siblings (sentinel + sticky wrapper): its parent must span the whole page
+// for the docked portrait to stay pinned.
 export function VrAvatarTracker() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -87,24 +97,63 @@ export function VrAvatarTracker() {
     };
   }, []);
 
+  // iMessage-style dock: as the page scrolls, the portrait shrinks into a circle
+  // and sticks at the top centre (the wrapper is position: sticky; GSAP scrubs the shrink).
+  useEffect(() => {
+    const frame = frameRef.current;
+    const sentinel = sentinelRef.current; // marks the portrait's unstuck position
+    if (!frame || !sentinel) return;
+    // Shrink starts when it sticks; its bottom edge then moves with the content
+    // until it's DOCK_SIZE tall, so it never covers the text below.
+    const stuckAt = () => sentinel.getBoundingClientRect().top + window.scrollY - DOCK_TOP;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        frame,
+        { scale: 1, borderRadius: "1%" },
+        {
+          scale: () => DOCK_SIZE / frame.offsetWidth,
+          borderRadius: "50%",
+          ease: "none",
+          scrollTrigger: {
+            start: stuckAt,
+            end: () => stuckAt() + frame.offsetHeight - DOCK_SIZE,
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+    });
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="relative aspect-square w-[min(72vw,360px)] overflow-hidden rounded-[var(--radius)] bg-[#080808]">
-      {!loaded && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={withBasePath("/avatar-vr-center.webp")}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      )}
-      <canvas
-        ref={canvasRef}
-        width={CELL}
-        height={CELL}
-        role="img"
-        aria-label="Mohamed Ayoub Chebbi in a VR headset, looking toward your cursor"
-        className="block h-full w-full"
-      />
-    </div>
+    <>
+      <div ref={sentinelRef} aria-hidden="true" />
+      <div className="sticky z-[60] mx-auto w-fit" style={{ top: DOCK_TOP }}>
+        <div data-reveal>
+          <div
+            ref={frameRef}
+            className="relative aspect-square w-[min(64vw,340px)] origin-top overflow-hidden bg-[#080808]"
+          >
+            {!loaded && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={withBasePath("/avatar-vr-center.webp")}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            )}
+            <canvas
+              ref={canvasRef}
+              width={CELL}
+              height={CELL}
+              role="img"
+              aria-label="Mohamed Ayoub Chebbi in a VR headset, looking toward your cursor"
+              className="block h-full w-full"
+            />
+          </div>
+        </div>
+      </div>
+    </>
   );
 }

@@ -1,24 +1,38 @@
 "use client";
 
-// All motion on the site: Lenis smooth scroll (as on MAC_Portfolio) + GSAP reveals.
+// Lenis smooth scroll + ScrollTrigger, wired like MAC_Portfolio's utils/scroll.js, plus GSAP reveals.
 import { useEffect } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
-// Feel knob for everything that moves: eased, with a slight overshoot.
+gsap.registerPlugin(ScrollTrigger);
+
+// Feel knob for reveals: eased, with a slight overshoot.
 export const SPRING = "back.out(1.4)";
 
-export function Motion() {
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const lenis = new Lenis();
+// ready: false while the preloader covers the page, so reveals play as it leaves.
+export function Motion({ ready }: { ready: boolean }) {
+  useEffect(() => {
+    if (reducedMotion()) return;
+    // anchors: <a href="#id"> scrolls smoothly through Lenis
+    const lenis = new Lenis({ anchors: { offset: -96 } }); // clear the docked portrait
+    lenis.on("scroll", ScrollTrigger.update);
     const raf = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(raf);
+      lenis.destroy();
+    };
+  }, []);
 
-    // [data-reveal] starts hidden in CSS; rise in with a stagger as it enters view.
+  // [data-reveal] starts hidden in CSS; rises in with a stagger as it enters view.
+  useEffect(() => {
+    if (!ready || reducedMotion()) return;
     const ctx = gsap.context(() => gsap.set("[data-reveal]", { y: 28, autoAlpha: 0 }));
     const io = new IntersectionObserver(
       (entries) => {
@@ -33,14 +47,11 @@ export function Motion() {
       { rootMargin: "0px 0px -8% 0px" },
     );
     document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
-
     return () => {
       io.disconnect();
       ctx.revert();
-      gsap.ticker.remove(raf);
-      lenis.destroy();
     };
-  }, []);
+  }, [ready]);
 
   return null;
 }
