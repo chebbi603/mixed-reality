@@ -307,27 +307,37 @@ a {
   background: var(--surface-solid-hover);
 }
 
-/* ---------- Post ---------- */
+/* ---------- Post (a blog article: one reading column, photos break out wider) ---------- */
 .post {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  width: 100%;
-  max-width: 76rem;
-  margin: 0 auto;
-  padding: var(--space-8) var(--gutter) var(--space-7);
-  box-sizing: border-box;
+  --text-col: 42rem;
+  --wide-col: 64rem;
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--gutter), 1fr)
+    [wide-start] minmax(0, calc((var(--wide-col) - var(--text-col)) / 2))
+    [text-start] min(var(--text-col), 100% - 2 * var(--gutter)) [text-end]
+    minmax(0, calc((var(--wide-col) - var(--text-col)) / 2)) [wide-end]
+    minmax(var(--gutter), 1fr) [full-end];
+  padding: var(--space-8) 0 var(--space-7);
+}
+.post > * {
+  grid-column: text;
+  margin: 0;
+}
+.post > * + * {
+  margin-top: var(--space-4);
 }
 
-.post-header,
-.post-block {
+.post-header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .post-title {
-  margin: 0;
+  margin: var(--space-2) 0 0;
   font-family: var(--font-heading);
   font-size: var(--fs-h1);
   font-weight: var(--fw-heading);
@@ -336,28 +346,57 @@ a {
 
 .post-lead {
   margin: 0;
-  max-width: 42rem;
   font-size: var(--fs-body-lg);
   font-weight: 300;
   line-height: 1.45;
   color: var(--text-secondary);
 }
 
-.post-block h2 {
-  margin: 0;
+.post > h2 {
+  margin-top: var(--space-7);
   font-family: var(--font-heading);
   font-size: var(--fs-h2);
   font-weight: var(--fw-heading);
   line-height: var(--lh-heading);
 }
 
-.post p {
-  margin: 0;
-  max-width: 42rem;
+.post > h3 {
+  margin-top: var(--space-5);
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-lg);
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-heading);
+}
+.post > h3 + * {
+  margin-top: var(--space-2);
+}
+
+.post p,
+.post li {
   font-weight: 300;
   font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  line-height: 1.65;
   color: var(--text-secondary);
+}
+.post p.post-lead {
+  font-size: var(--fs-body-lg);
+  line-height: 1.45;
+}
+
+.post strong {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.post ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.post li::marker {
+  color: var(--text-muted);
 }
 
 .post a {
@@ -377,169 +416,97 @@ a {
   color: var(--text-primary);
 }
 
-.post-sources {
+/* Today / With my fix: the same photo side by side, wider than the text */
+.post > .post-pair {
+  grid-column: wide;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0 var(--space-2);
+}
+@media (max-width: 800px) {
+  .post > .post-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+.post-figure {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
-.post-sources li {
+.post-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+.post-figure figcaption {
   font-size: var(--fs-small);
   font-weight: 300;
   line-height: var(--lh-body);
   color: var(--text-secondary);
 }
-
-.boards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
-}
-@media (max-width: 800px) {
-  .boards {
-    grid-template-columns: 1fr;
-  }
+.post-figure figcaption .label {
+  margin-right: var(--space-1);
 }
 
-/* ---------- Boards (port of MAC_Portfolio Board.css: opaque, no blur) ---------- */
-.board-figure {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
+/* What the wearer would see: the game (dimmed), the real hazard cut through */
+.shot {
+  position: relative;
+}
+.shot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+}
+.shot-dim {
+  fill: rgba(0, 0, 0, 0.65);
+}
+.shot-window {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 4;
+}
+/* Cream name tag, like the portfolio boards' cursor tag */
+.shot-tag {
+  position: absolute;
+  transform: translate(10px, 10px);
+  padding: 2px 8px;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  color: var(--bg);
+  background: var(--text-primary);
+  border-radius: var(--radius);
 }
 
-.board-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 24px;
+.post > .post-sources {
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
 }
-
-/* Pause/Play: the label type as a text action, 24px tall target */
-.board-toggle {
-  min-height: 24px;
-  padding: 0;
+.post-sources h2 {
+  margin: 0 0 var(--space-3);
   font-family: var(--font-body);
   font-size: var(--fs-label);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-secondary);
-  background: none;
-  border: none;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--text-faint);
-  cursor: pointer;
+  color: var(--text-muted);
 }
-.board-toggle:hover {
-  color: var(--text-primary);
-  text-decoration-color: currentColor;
+.post-sources ul {
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
 }
-
-.board {
-  padding: var(--space-3);
-  background-color: var(--surface-solid);
-  background-image: radial-gradient(var(--border) 1px, transparent 1px);
-  background-size: 14px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.board svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-/* Phones: tighter canvas, larger board type so labels stay readable */
-@media (max-width: 600px) {
-  .board {
-    padding: var(--space-2);
-  }
-  .board-text {
-    font-size: 17px;
-  }
-  .board-text--note {
-    font-size: 15px;
-  }
-}
-
-.board-caption {
-  margin: 0;
+.post-sources li {
   font-size: var(--fs-small);
-  font-weight: 300;
   line-height: var(--lh-body);
-  color: var(--text-secondary);
-}
-
-/* All board copy is the serif italic accent face */
-.board-text {
-  font-family: var(--font-accent);
-  font-style: italic;
-  font-size: 15px;
-  dominant-baseline: central;
-}
-.board-text--note {
-  font-size: 13px;
-  fill: var(--text-secondary);
-}
-
-.type-note { --node: var(--node-note); }
-.type-process { --node: var(--node-process); }
-.type-decision { --node: var(--node-decision); }
-.type-terminal { --node: var(--node-terminal); }
-.type-danger { --node: var(--danger); }
-
-/* Springy pop (Board.tsx) scales around the node's own centre */
-.board-pop {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-/* Filled: coloured paper, black ink */
-.board-filled { color: var(--bg); }
-.board-filled rect,
-.board-filled polygon { fill: var(--node); }
-.board-filled text { fill: var(--bg); }
-
-/* Outlined: a step that never happens */
-.board-outline { color: var(--text-secondary); }
-.board-outline rect {
-  fill: var(--surface-solid);
-  stroke: var(--text-muted);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 4;
-}
-.board-outline text { fill: var(--text-secondary); }
-
-.board-line { --line: var(--text-muted); }
-.board-line.is-on { --line: var(--text-primary); }
-.board-line polyline {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 1.5;
-  transition: stroke 0.3s;
-}
-.board-line polygon {
-  fill: var(--line);
-  transition: fill 0.3s;
-}
-.board-line--dashed polyline { stroke-dasharray: 4 4; }
-
-/* Hidden until the script places it, so a still board shows no stray dot */
-.board-token {
-  fill: var(--text-primary);
-  stroke: var(--surface-solid);
-  stroke-width: 2;
-  opacity: 0;
-}
-.board-route {
-  fill: none;
-  stroke: none;
 }
 
 /* ---------- Footer ---------- */
