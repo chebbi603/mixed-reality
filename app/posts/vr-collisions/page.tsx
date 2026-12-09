@@ -1,8 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- static export: there is no image optimizer to hand off to */
 import type { Metadata } from "next";
-import { ViewTransition } from "react";
 import { SiteShell } from "@/components/SiteShell";
-import { formatPostDate, getPost, OPEN_POST } from "@/lib/posts";
+import { formatPostDate, getPost } from "@/lib/posts";
 import { withBasePath } from "@/lib/basePath";
 
 const post = getPost("vr-collisions");
@@ -22,9 +21,7 @@ interface Photo {
 
 // The same photo twice: as it happens, then as the wearer would see it with my
 // fix — the game everywhere (dimmed here), with the real hazard cut through.
-// cover: this pair's first photo is the journal card's cover, so the card morphs into it
-// (and the pair skips the scroll reveal, which would hide it from the morph).
-function Pair({ photo, alt, fixAlt, caption, fixCaption, cut, tag, cover }: {
+function Pair({ photo, alt, fixAlt, caption, fixCaption, cut, tag }: {
   photo: Photo;
   alt: string;
   fixAlt: string;
@@ -32,15 +29,12 @@ function Pair({ photo, alt, fixAlt, caption, fixCaption, cut, tag, cover }: {
   fixCaption: string;
   cut: Box;
   tag: string;
-  cover?: boolean;
 }) {
   const { id, src, width: W, height: H } = photo;
   return (
-    <div data-reveal={cover ? undefined : true} className="post-pair">
+    <div data-reveal className="post-pair">
       <figure className="post-figure">
-        <ViewTransition name={cover ? `cover-${post.slug}` : undefined} share={OPEN_POST} default="none">
-          <img src={withBasePath(src)} alt={alt} width={W} height={H} loading={cover ? "eager" : "lazy"} />
-        </ViewTransition>
+        <img src={withBasePath(src)} alt={alt} width={W} height={H} loading="lazy" />
         <figcaption>
           <strong>Today.</strong> {caption}
         </figcaption>
@@ -73,11 +67,9 @@ export default function VrCollisionsPost() {
     <SiteShell>
       <article className="post">
         <header className="post-header">
-          <ViewTransition name={`title-${post.slug}`} share={OPEN_POST} default="none">
-            <h1 className="post-title">
-              Shut out of the <em className="accent">room</em>
-            </h1>
-          </ViewTransition>
+          <h1 className="post-title">
+            Shut out of the <em className="accent">room</em>
+          </h1>
           <p className="post-lead">
             A headset covers your eyes and your ears. The game asks for full arm swings and quick side steps. The room stays exactly where it was.
           </p>
@@ -103,7 +95,6 @@ export default function VrCollisionsPost() {
           fixCaption="The friend is within arm's reach, so a passthrough window opens on her."
           cut={{ x: 180, y: 200, w: 590, h: 690 }}
           tag="Passthrough · within reach"
-          cover
         />
         <h3>What happens</h3>
         <p>

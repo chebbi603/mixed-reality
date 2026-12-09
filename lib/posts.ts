@@ -33,9 +33,6 @@ const MONTHS = [
   "December",
 ];
 
-// ViewTransition share map: card → article morphs on the way in only (Link transitionTypes).
-export const OPEN_POST = { "nav-forward": "morph", default: "none" };
-
 export const getPost = (slug: string) => POSTS.find((p) => p.slug === slug)!;
 
 export function formatPostDate(iso: string) {

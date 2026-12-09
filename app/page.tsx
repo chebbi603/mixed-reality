@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { ViewTransition } from "react";
 import { SiteShell } from "@/components/SiteShell";
 import { HeroScene } from "@/components/HeroScene";
 import { VrAvatarTracker } from "@/components/VrAvatarTracker";
-import { OPEN_POST, POSTS } from "@/lib/posts";
+import { POSTS } from "@/lib/posts";
 import { withBasePath } from "@/lib/basePath";
 
 export default function HomePage() {
@@ -49,19 +48,13 @@ export default function HomePage() {
                 <Link
                   key={post.slug}
                   href={`/posts/${post.slug}`}
-                  transitionTypes={["nav-forward"]}
                   data-reveal
                   className="card journal-card"
                 >
-                  {/* Cover and title morph into the article (same names in the post page) */}
-                  <ViewTransition name={`cover-${post.slug}`} share={OPEN_POST} default="none">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
-                    <img src={withBasePath(post.cover)} alt="" className="journal-cover" loading="lazy" />
-                  </ViewTransition>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
+                  <img src={withBasePath(post.cover)} alt="" className="journal-cover" loading="lazy" />
                   <div className="journal-text">
-                    <ViewTransition name={`title-${post.slug}`} share={OPEN_POST} default="none">
-                      <p className="h3">{post.title}</p>
-                    </ViewTransition>
+                    <p className="h3">{post.title}</p>
                     <p className="text">{post.summary}</p>
                     <span className="link-cta">Read</span>
                   </div>

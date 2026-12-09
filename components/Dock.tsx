@@ -16,7 +16,7 @@ export function Dock() {
         Portfolio
       </a>
       {!isHome && (
-        <Link href="/#journal" className="btn btn--icon" aria-label="Back to the journal" transitionTypes={["nav-back"]}>
+        <Link href="/#journal" className="btn btn--icon" aria-label="Back to the journal">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {HOME.map((d) => (
               <path key={d} d={d} />

@@ -335,7 +335,7 @@ a {
 
 /* ---------- Post (a blog article: one fixed-width column, photos included) ---------- */
 /* Articles sit on off-black, not #000: softer against the cream text for long reading */
-/* !important: beats the home page's scroll-scrubbed inline --bg while a route morph is mid-flight */
+/* !important: beats the home page's scroll-scrubbed inline --bg, which lingers a frame after leaving home */
 :root:has(.post) {
   --bg: #121212 !important;
   --page-bg: #121212 !important;
@@ -597,24 +597,6 @@ a {
   .dock {
     right: var(--space-3);
     bottom: var(--space-3);
-  }
-}
-
-/* ---------- Route morph (React <ViewTransition>, card → article) ---------- */
-/* Eased with a slight overshoot, like the GSAP reveals */
-::view-transition-group(.morph) {
-  animation-duration: 650ms;
-  animation-timing-function: cubic-bezier(0.34, 1.25, 0.64, 1);
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 350ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }
 
