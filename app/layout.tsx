@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Host_Grotesk, Instrument_Serif, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const inter = Inter({
@@ -24,6 +25,9 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
+// Host: the footer signature only (as in MAC_Portfolio)
+const host = localFont({ src: "./fonts/host.ttf", variable: "--font-host", display: "swap" });
+
 export const metadata: Metadata = {
   title: "HCI for Mixed Reality | Mohamed Ayoub Chebbi",
   description:
@@ -35,7 +39,7 @@ const CLASH_DISPLAY_URL =
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${hostGrotesk.variable} ${instrumentSerif.variable}`}>
+    <html lang="en" className={`${inter.variable} ${hostGrotesk.variable} ${instrumentSerif.variable} ${host.variable}`}>
       <head>
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={CLASH_DISPLAY_URL} />
         <style>{`

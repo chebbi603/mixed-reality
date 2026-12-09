@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { SiteShell } from "@/components/SiteShell";
 import { HeroScene } from "@/components/HeroScene";
 import { VrAvatarTracker } from "@/components/VrAvatarTracker";
-import { POSTS } from "@/lib/posts";
+import { OPEN_POST, POSTS } from "@/lib/posts";
 import { withBasePath } from "@/lib/basePath";
 
 export default function HomePage() {
@@ -45,11 +46,22 @@ export default function HomePage() {
               </div>
             ) : (
               POSTS.map((post) => (
-                <Link key={post.slug} href={`/posts/${post.slug}`} data-reveal className="card journal-card">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
-                  <img src={withBasePath(post.cover)} alt="" className="journal-cover" loading="lazy" />
+                <Link
+                  key={post.slug}
+                  href={`/posts/${post.slug}`}
+                  transitionTypes={["nav-forward"]}
+                  data-reveal
+                  className="card journal-card"
+                >
+                  {/* Cover and title morph into the article (same names in the post page) */}
+                  <ViewTransition name={`cover-${post.slug}`} share={OPEN_POST} default="none">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
+                    <img src={withBasePath(post.cover)} alt="" className="journal-cover" loading="lazy" />
+                  </ViewTransition>
                   <div className="journal-text">
-                    <p className="h3">{post.title}</p>
+                    <ViewTransition name={`title-${post.slug}`} share={OPEN_POST} default="none">
+                      <p className="h3">{post.title}</p>
+                    </ViewTransition>
                     <p className="text">{post.summary}</p>
                     <span className="link-cta">Read</span>
                   </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Dock } from "./Dock";
 import { Footer } from "./Footer";
 import { IPadCursor } from "./IPadCursor";
 import { Motion } from "./Motion";
@@ -25,6 +26,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <Navbar intro={first ? ready : undefined} />
       <main className="flex flex-1 flex-col">{children}</main>
       <Footer />
+      <Dock />
     </div>
   );
 }

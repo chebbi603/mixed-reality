@@ -182,6 +182,30 @@ export function HeroScene() {
     };
   }, []);
 
+  // Page background: black at the top, easing to the articles' off-black by the journal,
+  // so opening a post continues the same colour. Reverted (back to #000) on leaving.
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        document.documentElement,
+        { "--bg": "#000000", "--page-bg": "#000000" },
+        {
+          "--bg": "#121212",
+          "--page-bg": "#121212",
+          ease: "none",
+          // end is a function: #journal can hydrate after this effect runs
+          scrollTrigger: {
+            start: 0,
+            end: () => document.getElementById("journal")?.offsetTop ?? innerHeight * 1.5,
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+    });
+    return () => ctx.revert();
+  }, []);
+
   // Wrapper takes the page reveal (Motion); the canvas owns its scroll fade.
   return (
     <div data-reveal className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
