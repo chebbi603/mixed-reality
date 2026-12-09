@@ -1,18 +1,18 @@
 // Journal index. Each post is its own page at app/posts/<slug>/page.tsx; add it here to list it.
 export interface Post {
   slug: string;
-  label: string;
   title: string;
   date: string;
+  cover: string; // under public/, shown on the journal card
   summary: string;
 }
 
 export const POSTS: Post[] = [
   {
     slug: "vr-collisions",
-    label: "TP 01",
     title: "Shut out of the room",
     date: "2026-12-07",
+    cover: "/posts/vr-collisions/reach.jpg",
     summary:
       "Two ways a VR user collides with the real world, one with people and one with objects, and how I would design each of them out.",
   },

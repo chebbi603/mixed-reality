@@ -2,7 +2,8 @@ import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
 import { HeroScene } from "@/components/HeroScene";
 import { VrAvatarTracker } from "@/components/VrAvatarTracker";
-import { formatPostDate, POSTS } from "@/lib/posts";
+import { POSTS } from "@/lib/posts";
+import { withBasePath } from "@/lib/basePath";
 
 export default function HomePage() {
   return (
@@ -15,11 +16,10 @@ export default function HomePage() {
 
         <section className="hero">
           <div data-reveal className="hero-col">
-            <span className="hero-label">CSC_5IG01_TP · IP Paris</span>
             <h1 className="hero-title">
               Human-Computer Interaction for <em className="accent">Mixed Reality</em>
             </h1>
-            <p className="hero-value">A course journal by Mohamed Ayoub Chebbi</p>
+            <p className="hero-value">A course journal for CSC_5IG01_TP at IP Paris, by Mohamed Ayoub Chebbi</p>
           </div>
           <div data-reveal className="hero-actions">
             <a href="#journal" className="btn">
@@ -46,12 +46,13 @@ export default function HomePage() {
             ) : (
               POSTS.map((post) => (
                 <Link key={post.slug} href={`/posts/${post.slug}`} data-reveal className="card journal-card">
-                  <span className="label">
-                    {post.label} · {formatPostDate(post.date)}
-                  </span>
-                  <p className="h3">{post.title}</p>
-                  <p className="text">{post.summary}</p>
-                  <span className="link-cta">Read</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
+                  <img src={withBasePath(post.cover)} alt="" className="journal-cover" loading="lazy" />
+                  <div className="journal-text">
+                    <p className="h3">{post.title}</p>
+                    <p className="text">{post.summary}</p>
+                    <span className="link-cta">Read</span>
+                  </div>
                 </Link>
               ))
             )}

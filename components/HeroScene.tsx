@@ -91,7 +91,7 @@ export function HeroScene() {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x000000, 12, 36); // far things fade into the page
+    scene.fog = new THREE.Fog(0x121212, 12, 36); // far things fade into the page
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 80);
     scene.add(new THREE.AmbientLight(0xffffff, 0.35));
     const key = new THREE.DirectionalLight(0xffffff, 1.6);

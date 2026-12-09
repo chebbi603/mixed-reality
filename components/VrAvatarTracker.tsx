@@ -15,9 +15,9 @@ const CELL = 448;
 const DOCK_SIZE = 64;
 const DOCK_TOP = 8;
 
-// Renders two siblings (sentinel + sticky wrapper): its parent must span the whole page
-// for the docked portrait to stay pinned.
-export function VrAvatarTracker() {
+// Home: renders two siblings (sentinel + sticky wrapper): its parent must span the whole page
+// for the docked portrait to stay pinned. docked (posts): just the 64px circle, fixed in the navbar row.
+export function VrAvatarTracker({ docked = false }: { docked?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -79,7 +79,7 @@ export function VrAvatarTracker() {
   useEffect(() => {
     const frame = frameRef.current;
     const sentinel = sentinelRef.current; // marks the portrait's unstuck position
-    if (!frame || !sentinel) return;
+    if (docked || !frame || !sentinel) return;
     // Shrink starts when it sticks; its bottom edge then moves with the content
     // until it's DOCK_SIZE tall, so it never covers the text below.
     const stuckAt = () => sentinel.getBoundingClientRect().top + window.scrollY - DOCK_TOP;
@@ -102,16 +102,14 @@ export function VrAvatarTracker() {
       );
     });
     return () => ctx.revert();
-  }, []);
+  }, [docked]);
 
-  return (
-    <>
-      <div ref={sentinelRef} aria-hidden="true" />
-      <div className="sticky z-[60] mx-auto w-fit" style={{ top: DOCK_TOP }}>
-        <div data-reveal>
+  const portrait = (
           <div
             ref={frameRef}
-            className="avatar-frame relative aspect-square w-[min(64vw,340px)] origin-top overflow-hidden bg-[#080808]"
+            className={`avatar-frame relative aspect-square origin-top overflow-hidden bg-[#080808] ${
+              docked ? "avatar-docked" : "w-[min(64vw,340px)]"
+            }`}
           >
             {!loaded && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -130,7 +128,21 @@ export function VrAvatarTracker() {
               className="block h-full w-full"
             />
           </div>
-        </div>
+  );
+
+  if (docked) {
+    return (
+      <div className="fixed left-1/2 z-[60] -translate-x-1/2" style={{ top: DOCK_TOP }}>
+        {portrait}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div ref={sentinelRef} aria-hidden="true" />
+      <div className="sticky z-[60] mx-auto w-fit" style={{ top: DOCK_TOP }}>
+        <div data-reveal>{portrait}</div>
       </div>
     </>
   );
