@@ -329,6 +329,15 @@ a {
   gap: var(--space-3);
   padding: var(--space-5);
 }
+.journal-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.journal-heading .label {
+  margin: 0;
+}
 .journal-card:hover {
   background: var(--surface-solid-hover);
 }
@@ -370,8 +379,10 @@ a {
 
 .post-lead {
   margin: 0;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
   font-size: var(--fs-body-lg);
-  font-weight: 300;
   line-height: 1.45;
   color: var(--text-secondary);
 }
@@ -403,12 +414,27 @@ a {
   color: var(--text-secondary);
 }
 .post p.post-lead {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
   font-size: var(--fs-body-lg);
   line-height: 1.45;
 }
 .post-date {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   font-size: var(--fs-small);
   color: var(--text-muted);
+}
+.post-date time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.post-date svg {
+  display: block;
+  flex: none;
 }
 
 .post strong {
@@ -500,6 +526,11 @@ a {
   color: var(--bg);
   background: var(--text-primary);
   border-radius: var(--radius);
+}
+
+/* Paper figures are wide. Stack them so the chart and the cockpit stay readable. */
+.post > .post-pair.post-stack {
+  grid-template-columns: 1fr;
 }
 
 .post > .post-sources {

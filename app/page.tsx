@@ -2,10 +2,11 @@ import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
 import { HeroScene } from "@/components/HeroScene";
 import { VrAvatarTracker } from "@/components/VrAvatarTracker";
-import { POSTS } from "@/lib/posts";
+import { postsByWeek } from "@/lib/posts";
 import { withBasePath } from "@/lib/basePath";
 
 export default function HomePage() {
+  const posts = postsByWeek();
   return (
     <SiteShell>
       <HeroScene />
@@ -36,7 +37,7 @@ export default function HomePage() {
             Journal
           </h2>
           <div className="journal-body">
-            {POSTS.length === 0 ? (
+            {posts.length === 0 ? (
               <div data-reveal className="card">
                 <p className="h3">
                   Coming <em className="accent">soon</em>
@@ -44,7 +45,7 @@ export default function HomePage() {
                 <p className="text">Lecture notes, lab prototypes and experiments from CSC_5IG01_TP will land here.</p>
               </div>
             ) : (
-              POSTS.map((post) => (
+              posts.map((post) => (
                 <Link
                   key={post.slug}
                   href={`/posts/${post.slug}`}
@@ -54,7 +55,10 @@ export default function HomePage() {
                   {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
                   <img src={withBasePath(post.cover)} alt="" className="journal-cover" loading="lazy" />
                   <div className="journal-text">
-                    <p className="h3">{post.title}</p>
+                    <div className="journal-heading">
+                      <p className="label">Week {post.week}</p>
+                      <p className="h3">{post.title}</p>
+                    </div>
                     <p className="text">{post.summary}</p>
                     <span className="link-cta">Read</span>
                   </div>

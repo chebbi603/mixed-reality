@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- static export: there is no image optimizer to hand off to */
 import type { Metadata } from "next";
+import { PostDate } from "@/components/PostDate";
 import { SiteShell } from "@/components/SiteShell";
 import { formatPostDate, getPost } from "@/lib/posts";
 import { withBasePath } from "@/lib/basePath";
@@ -20,7 +21,7 @@ interface Photo {
 }
 
 // The same photo twice: as it happens, then as the wearer would see it with my
-// fix — the game everywhere (dimmed here), with the real hazard cut through.
+// fix. The game is everywhere (dimmed here), with the real hazard cut through.
 function Pair({ photo, alt, fixAlt, caption, fixCaption, cut, tag }: {
   photo: Photo;
   alt: string;
@@ -73,9 +74,7 @@ export default function VrCollisionsPost() {
           <p className="post-lead">
             A headset covers your eyes and your ears. The game asks for full arm swings and quick side steps. The room stays exactly where it was.
           </p>
-          <time className="post-date" dateTime={post.date}>
-            {formatPostDate(post.date)}
-          </time>
+          <PostDate week={post.week} date={post.date} label={formatPostDate(post.date)} />
         </header>
 
         <p>
