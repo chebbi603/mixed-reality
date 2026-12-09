@@ -143,15 +143,6 @@ a {
   border-radius: var(--radius);
 }
 
-.h1 {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--fs-h1);
-  font-weight: var(--fw-heading);
-  line-height: var(--lh-heading);
-  color: var(--text-primary);
-}
-
 .h3 {
   margin: 0;
   font-family: var(--font-heading);
@@ -533,87 +524,14 @@ a {
   line-height: var(--lh-body);
 }
 
-/* ---------- Footer (port of MAC_Portfolio Contact.css) ---------- */
-.contact {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: var(--container-max-width);
-  min-height: 70vh;
-  margin: 0 auto;
-  padding: var(--space-7) var(--gutter) 0;
-  box-sizing: border-box;
-  border-top: 1px solid var(--border);
-  overflow-x: clip; /* the drifting signature */
-}
-
-.contact-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-6);
-  width: 100%;
-}
-
-.contact-pitch {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-}
-
-.contact-tagline {
-  color: var(--text-muted);
-}
-
-.contact-links {
-  display: flex;
-  gap: var(--space-7);
-}
-
-.contact-link-column {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-.contact-link-column .label {
-  margin: 0;
-}
-
-.contact-link {
-  font-family: var(--font-body);
-  font-size: var(--fs-body);
-  font-weight: 500;
-  color: var(--text-primary);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-.contact-link:hover {
-  color: var(--text-secondary);
-}
-
-.contact-credits {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  margin-top: auto;
-  padding-top: var(--space-6);
-}
-.contact-credits .text-small {
-  color: var(--text-muted); /* portfolio uses --text-faint; muted keeps it AA */
-}
-
-/* Giant scrolling name (Host is reserved for this signature) */
+/* ---------- Footer: the name signature from MAC_Portfolio Contact.css ---------- */
 .contact-signature {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
+  margin-top: var(--space-7);
   padding: var(--space-6) 0 var(--space-5);
+  overflow: hidden; /* the lines are wider than the screen */
 }
 
 .contact-signature-line {
@@ -640,23 +558,6 @@ a {
 }
 
 @media (max-width: 900px) {
-  .contact {
-    min-height: auto;
-    padding-top: var(--space-6);
-  }
-  .contact-content {
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-  .contact-links {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-5);
-    width: 100%;
-  }
-  .contact-credits {
-    padding-top: var(--space-5);
-  }
   /* Clear the fixed dock at the bottom of the screen */
   .contact-signature {
     padding: var(--space-5) 0 var(--space-8);
@@ -666,7 +567,7 @@ a {
   }
 }
 
-/* ---------- Dock (port of MAC_Portfolio ContactAudit.css; solid, no blur) ---------- */
+/* ---------- Dock (MAC_Portfolio ContactAudit look; solid, no blur) ---------- */
 .btn--icon {
   flex-shrink: 0;
   width: 40px;
@@ -674,14 +575,12 @@ a {
   padding: 0;
 }
 
-.contact-audit-container {
+.dock {
   position: fixed;
   right: var(--gutter);
   bottom: var(--gutter);
   z-index: 100;
   display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
   gap: var(--space-1);
   padding: var(--space-1);
   background-color: var(--glass);
@@ -689,74 +588,15 @@ a {
   border-radius: var(--radius);
 }
 
-.contact-audit-wrapper {
-  position: relative;
-  width: 120px;
+.dock-btn {
   height: 40px;
-  overflow: hidden;
-  background-color: var(--tint);
-  border-radius: var(--radius);
-  transition: background-color 0.2s;
-}
-.contact-audit-wrapper.is-open {
-  background-color: transparent;
-}
-
-.contact-audit-label {
-  position: absolute;
-  inset: 0;
-  font-family: var(--font-heading);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-heading);
-  white-space: nowrap;
-  color: var(--text-primary);
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-.contact-audit-options {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: flex;
-  gap: var(--space-1);
-  height: 100%;
-  visibility: hidden;
-  opacity: 0;
-}
-
-.contact-audit-option {
-  height: 100%;
-  padding: 0 var(--space-3);
-  white-space: nowrap;
-}
-
-/* Close button only where there's no hover to fold the dock back up */
-@media (hover: hover) {
-  .contact-audit-close {
-    display: none;
-  }
+  padding: 0 var(--space-4);
 }
 
 @media (max-width: 900px) {
-  .contact-audit-container {
+  .dock {
     right: var(--space-3);
-    left: var(--space-3);
     bottom: var(--space-3);
-  }
-  .contact-audit-container.has-home-btn {
-    justify-content: space-between;
-  }
-  .contact-audit-wrapper {
-    flex: 1;
-    width: auto !important;
-  }
-  .contact-audit-options {
-    left: 0;
-  }
-  .contact-audit-option {
-    flex: 1;
   }
 }
 
