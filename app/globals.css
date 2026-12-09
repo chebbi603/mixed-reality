@@ -12,9 +12,8 @@
   --font-accent: var(--font-instrument-serif), "Instrument Serif", serif; /* italic accent words (.accent) */
 
   /* Backgrounds */
-  /* Off-black, not #000: softer against the cream text for long reading */
-  --bg: #121212;
-  --page-bg: #121212;
+  --bg: #000;
+  --page-bg: #000;
   /* Buttons: a shade of the page background, cream text */
   --tint: color-mix(in srgb, var(--page-bg), var(--text-primary) 14%);
   --tint-hover: color-mix(in srgb, var(--page-bg), var(--text-primary) 22%);
@@ -24,7 +23,7 @@
   /* Text */
   --text-primary: #e0dee1;
   --text-secondary: rgba(224, 222, 225, 0.8);
-  --text-muted: rgba(224, 222, 225, 0.62); /* 0.62 = 6:1 on --bg, AA for small text */
+  --text-muted: rgba(224, 222, 225, 0.62); /* 0.62 = 5.4:1 on black, AA for small text */
   --text-faint: rgba(224, 222, 225, 0.3); /* decoration only (underlines), never text */
 
   /* Lines & fills */
@@ -335,6 +334,11 @@ a {
 }
 
 /* ---------- Post (a blog article: one fixed-width column, photos included) ---------- */
+/* Articles sit on off-black, not #000: softer against the cream text for long reading */
+:root:has(.post) {
+  --bg: #121212;
+  --page-bg: #121212;
+}
 .post {
   width: min(44rem, 100% - 2 * var(--gutter));
   margin-inline: auto;
