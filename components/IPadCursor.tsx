@@ -4,6 +4,7 @@
 // I-beam over text, labelled pill over [data-cursor="custom"].
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import "@/lib/motion"; // the "enter" ease
 
 type CursorType = "default" | "button" | "text" | "custom";
 
@@ -46,7 +47,7 @@ export function IPadCursor() {
 
     const animate = (props: gsap.TweenVars) => {
       tween?.kill();
-      tween = gsap.to(cursor, { ...props, duration: 0.35, ease: "power3.out" });
+      tween = gsap.to(cursor, { ...props, duration: 0.35, ease: "enter" });
     };
 
     const onMove = (e: MouseEvent) => {

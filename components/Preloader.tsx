@@ -1,30 +1,37 @@
 "use client";
 
-// Port of MAC_Portfolio's Preloader. Diagonal wipe in, title letters thicken left→right
-// as assets load (the progress bar) while the frame draws itself, then a diagonal wipe out.
+// First load only. From MAC_Portfolio's Preloader: the name split left and right around a window onto
+// the page. Loading opens the window and thickens the letters left to right, the changing ones
+// flickering like projected film. Reduced motion: it stands finished, then goes at once.
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { prefersReducedMotion } from "@/lib/motion";
+import { WINDOW, windowOpen, windowShut } from "@/lib/pageWindow";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-const WIPE = { from: "-20%", to: "120%" };
 const WEIGHT_MIN = 200; // Clash Display variable range
 const WEIGHT_MAX = 700;
 const WAVE = 2; // letters a weight change spreads across
-const SECONDS_PER_100 = 1; // pace of the wave across the whole title
-const TITLE = "MEDAYOUBCHEBBI.";
+const TIMING = { intro: 0.34, stagger: 0.05, waveDelay: 0.06, wave: 0.58, waveMin: 0.26, hold: 0.14, open: 0.58, fadeOut: 0.26 };
+
+const Letters = ({ text }: { text: string }) =>
+  [...text].map((c, i) => (
+    <span key={i} className="preloader-char">
+      {c}
+    </span>
+  ));
 
 export function Preloader({ onLoadComplete }: { onLoadComplete: () => void }) {
+  const [still] = useState(prefersReducedMotion);
   const container = useRef<HTMLDivElement | null>(null);
-  const frame = useRef<SVGRectElement | null>(null);
   const progress = useRef({ value: 0 });
   const [loadProgress, setLoadProgress] = useState(0);
   const [introDone, setIntroDone] = useState(false);
-  const [shown, setShown] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [shown, setShown] = useState(false); // letters on screen, so the weight wave can be seen
+  const [waved, setWaved] = useState(false);
   const [done, setDone] = useState(false);
+  const loaded = still ? loadProgress >= 100 : waved; // reduced motion has no wave to wait for
 
   // Count eager images + fonts; open after 3s anyway on a slow network.
   useEffect(() => {
@@ -41,33 +48,46 @@ export function Preloader({ onLoadComplete }: { onLoadComplete: () => void }) {
     });
     document.fonts.ready.then(tick);
     const cap = setTimeout(() => setLoadProgress(100), 3000);
-    return () => clearTimeout(cap);
+    return () => {
+      clearTimeout(cap);
+      images.forEach((img) => {
+        img.removeEventListener("load", tick);
+        img.removeEventListener("error", tick);
+      });
+    };
   }, []);
 
-  // IN: content revealed diagonally, then letters rise in one by one
+  // IN: from a shut slit
   useGSAP(
     () => {
+      gsap.set(container.current, windowShut());
+      if (still) {
+        gsap.set(container.current, { "--h": `${WINDOW.height}%`, "--blur": "0px", "--tint": 0 });
+        gsap.set(".preloader-char", { fontWeight: WEIGHT_MAX });
+        setIntroDone(true);
+        return;
+      }
       gsap.set(".preloader-char", { fontWeight: WEIGHT_MIN });
       gsap
-        .timeline({ onComplete: () => setIntroDone(true) })
-        .fromTo(".preloader-content, .preloader-frame", { "--reveal": WIPE.from }, { "--reveal": WIPE.to, duration: 1.2, ease: "power2.inOut" })
-        .call(() => setShown(true), undefined, "-=0.6")
-        .fromTo(".preloader-char", { yPercent: 110 }, { yPercent: 0, duration: 0.6, stagger: 0.025, ease: "power3.out" }, "-=0.6")
-        .fromTo(".preloader-desc", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, "-=0.3");
+        .timeline({ defaults: { ease: "enter", duration: TIMING.intro }, onComplete: () => setIntroDone(true) })
+        .fromTo(".preloader-side", { y: 16, autoAlpha: 0, filter: "blur(6px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", stagger: TIMING.stagger }, 0)
+        .call(() => setShown(true), undefined, TIMING.waveDelay);
     },
     { scope: container },
   );
 
-  // Weight wave follows load progress
+  // The window and the weight wave follow the load
   useGSAP(
     () => {
       if (!shown) return;
       const chars = gsap.utils.toArray<HTMLElement>(".preloader-char");
-      const n = chars.length;
       const target = loadProgress;
       const render = () => {
-        if (frame.current) frame.current.style.strokeDashoffset = String(100 - progress.current.value);
-        const front = (progress.current.value / 100) * (n + WAVE);
+        const p = progress.current.value / 100;
+        const style = container.current?.style;
+        style?.setProperty("--h", `${WINDOW.height * p}%`);
+        style?.setProperty("--blur", `${gsap.utils.interpolate(WINDOW.blur, WINDOW.blurLoaded, p)}px`);
+        const front = p * (chars.length + WAVE);
         chars.forEach((el, i) => {
           const t = gsap.utils.clamp(0, 1, (front - i) / WAVE);
           el.style.fontWeight = String(Math.round(WEIGHT_MIN + (WEIGHT_MAX - WEIGHT_MIN) * t));
@@ -77,32 +97,40 @@ export function Preloader({ onLoadComplete }: { onLoadComplete: () => void }) {
       };
       gsap.to(progress.current, {
         value: target,
-        duration: Math.max(0.3, ((target - progress.current.value) / 100) * SECONDS_PER_100),
-        ease: "none",
+        duration: Math.max(TIMING.waveMin, ((target - progress.current.value) / 100) * TIMING.wave),
+        ease: "enter",
         overwrite: true,
         onUpdate: render,
         onComplete: () => {
-          if (target >= 100) setLoaded(true);
+          if (target >= 100) setWaved(true);
         },
       });
     },
     { scope: container, dependencies: [loadProgress, shown] },
   );
 
-  // OUT: wiped away diagonally; the page intro starts as the wipe does.
+  // OUT: the window opens to the whole screen while the type blurs away. The page intro starts with it.
   useGSAP(
     () => {
       if (!introDone || !loaded) return;
+      const finish = () => {
+        setDone(true);
+        ScrollTrigger.refresh(); // fonts/images are in now
+      };
+      if (still) {
+        onLoadComplete();
+        finish();
+        return;
+      }
+      const mobile = window.matchMedia("(max-width: 900px)").matches;
+      const away = { autoAlpha: 0, filter: "blur(8px)", duration: TIMING.fadeOut, ease: "move" };
       gsap
-        .timeline({
-          delay: 0.3,
-          onComplete: () => {
-            setDone(true);
-            ScrollTrigger.refresh(); // fonts/images are in now
-          },
-        })
-        .add(() => onLoadComplete())
-        .fromTo(container.current, { "--wipe": WIPE.from }, { "--wipe": WIPE.to, duration: 1.4, ease: "power2.inOut" });
+        .timeline({ delay: TIMING.hold, onComplete: finish })
+        .set(container.current, { pointerEvents: "none" }, 0)
+        .add(() => onLoadComplete(), 0)
+        .to(container.current, { ...windowOpen(), duration: TIMING.open, ease: "move" }, 0)
+        .to(".preloader-side--left", { ...away, ...(mobile ? { y: -14 } : { x: -28 }) }, 0)
+        .to(".preloader-side--right", { ...away, ...(mobile ? { y: -14 } : { x: 28 }) }, 0);
     },
     { scope: container, dependencies: [introDone, loaded] },
   );
@@ -111,23 +139,16 @@ export function Preloader({ onLoadComplete }: { onLoadComplete: () => void }) {
 
   return (
     <div className="preloader-container" ref={container} aria-hidden="true">
-      <svg className="preloader-frame" aria-hidden="true">
-        <rect width="100%" height="100%" className="preloader-frame-track" />
-        <rect ref={frame} width="100%" height="100%" pathLength="100" className="preloader-frame-bar" />
-      </svg>
-      <div className="preloader-content">
-        <p className="preloader-title" aria-label={TITLE}>
-          {[...TITLE].map((c, i) => (
-            <span key={i} className="preloader-char" aria-hidden="true">
-              {c}
-            </span>
-          ))}
-        </p>
-        <p className="preloader-desc preloader-role">
-          Human-Computer Interaction for <em className="accent">Mixed Reality</em>
-        </p>
-        <p className="label preloader-desc">CSC_5IG01_TP · Course Journal</p>
-      </div>
+      <div className="preloader-glass" />
+      <div className="preloader-cover" />
+      <p className="preloader-title">
+        <span className="preloader-side preloader-side--left">
+          <Letters text="MEDAYOUB" />
+        </span>
+        <span className="preloader-side preloader-side--right">
+          <Letters text="CHEBBI." />
+        </span>
+      </p>
     </div>
   );
 }

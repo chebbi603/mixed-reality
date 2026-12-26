@@ -8,7 +8,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
-import { SPRING } from "./Motion";
+import "@/lib/motion"; // the "enter" ease, ScrollTrigger
 
 const HOLO = 0x7dd3fc;
 const BODY = 0x2a2a2e;
@@ -100,10 +100,10 @@ export function HeroScene() {
     rim.position.set(5, 2, -4);
     scene.add(key, rim, floor(), dust(360));
 
-    // Floating beside the portrait, clear of the text. sx/sy: screen position at scroll 0.
+    // Floating between the portrait and the title halves. sx/sy: screen position at scroll 0.
     const hands = [
       { group: controller(1), sx: 0.56, sy: 0.4, z: 2.5, rot: [0.5, -0.6, -0.35], phase: 0 },
-      { group: controller(-1), sx: -0.6, sy: 0.12, z: 1, rot: [0.3, 0.7, 0.4], phase: 2 },
+      { group: controller(-1), sx: -0.42, sy: 0.12, z: 1, rot: [0.3, 0.7, 0.4], phase: 2 },
     ];
     hands.forEach((h) => scene.add(h.group));
 
@@ -123,10 +123,10 @@ export function HeroScene() {
     };
     resize();
 
-    // Cursor → eased, slightly springy camera drift (NDC, y down)
+    // Cursor → eased, smooth camera drift (NDC, y down)
     const look = { x: 0, y: 0 };
-    const toX = gsap.quickTo(look, "x", { duration: 1.2, ease: SPRING });
-    const toY = gsap.quickTo(look, "y", { duration: 1.2, ease: SPRING });
+    const toX = gsap.quickTo(look, "x", { duration: 1.2, ease: "enter" });
+    const toY = gsap.quickTo(look, "y", { duration: 1.2, ease: "enter" });
     const onPointer = (e: PointerEvent) => {
       if (still) return;
       toX((e.clientX / window.innerWidth) * 2 - 1);
@@ -206,9 +206,8 @@ export function HeroScene() {
     return () => ctx.revert();
   }, []);
 
-  // Wrapper takes the page reveal (Motion); the canvas owns its scroll fade.
   return (
-    <div data-reveal className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+    <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       <canvas ref={canvasRef} className="h-full w-full" />
     </div>
   );

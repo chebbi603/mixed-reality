@@ -6,9 +6,8 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { withBasePath } from "@/lib/basePath";
+import { prefersReducedMotion } from "@/lib/motion";
 import { ScrollProgress } from "./ScrollProgress";
-
-gsap.registerPlugin(useGSAP);
 
 const WORDMARK = [
   { text: "MEDAYOUB", weight: "light" },
@@ -24,23 +23,27 @@ export function Navbar({ intro }: { intro?: boolean }) {
       if (intro === undefined) return;
       // opacity, not autoAlpha: the hidden logo must stay hoverable
       gsap.set(".header-logo", { opacity: 0, scale: 0.6 });
-      gsap.set(".wordmark-char", { yPercent: 110 });
+      const still = prefersReducedMotion(); // the logo just shows, hover swaps it at once
+      gsap.set(".wordmark-char", { yPercent: still ? 0 : 110 });
       if (!intro) return;
 
       const collapse = gsap
         .timeline({ paused: true })
         .set(".header-wordmark", { pointerEvents: "none" })
-        .to(".wordmark-char", { scale: 0, autoAlpha: 0, duration: 0.35, stagger: { each: 0.03, from: "end" }, ease: "power2.in" })
-        .to(".header-logo", { opacity: 1, scale: 0.65, duration: 0.6, ease: "back.out(1.6)" }, "-=0.25");
+        .to(".wordmark-char", { scale: 0, autoAlpha: 0, duration: 0.35, stagger: { each: 0.03, from: "end" }, ease: "move" })
+        .to(".header-logo", { opacity: 1, scale: 0.65, duration: 0.6, ease: "touch" }, "-=0.25");
 
-      gsap
-        .timeline({ delay: 0.9 })
-        .to(".wordmark-char", { yPercent: 0, duration: 0.6, stagger: 0.025, ease: "power3.out" })
-        .add(() => collapse.play(), "+=1.2");
+      const expand = () => (still ? collapse.progress(0) : collapse.reverse());
+      const shrink = () => (still ? collapse.progress(1) : collapse.play());
+
+      if (still) shrink();
+      else
+        gsap
+          .timeline({ delay: 0.5 })
+          .to(".wordmark-char", { yPercent: 0, duration: 0.6, stagger: 0.025, ease: "enter" })
+          .add(() => collapse.play(), "+=1.2");
 
       const brand = header.current!.querySelector(".header-brand")!;
-      const expand = () => collapse.reverse();
-      const shrink = () => collapse.play();
       brand.addEventListener("mouseenter", expand);
       brand.addEventListener("mouseleave", shrink);
       return () => {

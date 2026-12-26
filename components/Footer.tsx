@@ -3,10 +3,8 @@
 // The CHEBBI / MEDAYOUB signature from MAC_Portfolio's Contact footer, on its own.
 import { useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+import { prefersReducedMotion } from "@/lib/motion";
 
 const LINES = [
   ["AYOUB", "CHEBBI", "MEDAYOUB"], // CHEBBI highlighted
@@ -18,6 +16,7 @@ export function Footer() {
 
   useGSAP(
     () => {
+      if (prefersReducedMotion()) return;
       // Lines drift apart as you scroll. end "max": the footer is the last thing on the page,
       // so the portfolio's "bottom 0%" would never be reached and most of the drift would be lost.
       const scrollTrigger = () => ({ trigger: signatureRef.current, start: "top 100%", end: "max", scrub: true });

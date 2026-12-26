@@ -2,11 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { withBasePath } from "@/lib/basePath";
-import { SPRING } from "./Motion";
-
-gsap.registerPlugin(ScrollTrigger);
+import "@/lib/motion"; // the "enter" ease, ScrollTrigger
 
 // 5×5 sprite sheet: columns = yaw (left→right), rows = pitch (up→down).
 const GRID = 5;
@@ -37,8 +34,8 @@ export function VrAvatarTracker({ docked = false }: { docked?: boolean }) {
 
     // GSAP eases the gaze toward the pointer; the ticker redraws only when the pose changes.
     const gaze = { x: 0, y: 0 };
-    const toX = gsap.quickTo(gaze, "x", { duration: 0.9, ease: SPRING });
-    const toY = gsap.quickTo(gaze, "y", { duration: 0.9, ease: SPRING });
+    const toX = gsap.quickTo(gaze, "x", { duration: 0.7, ease: "enter" });
+    const toY = gsap.quickTo(gaze, "y", { duration: 0.7, ease: "enter" });
     let drawn = "";
     const tick = () => {
       const col = cellOf(gaze.x);
@@ -108,7 +105,7 @@ export function VrAvatarTracker({ docked = false }: { docked?: boolean }) {
           <div
             ref={frameRef}
             className={`avatar-frame relative aspect-square origin-top overflow-hidden bg-[#080808] ${
-              docked ? "avatar-docked" : "w-[min(64vw,340px)]"
+              docked ? "avatar-docked" : "w-[var(--portrait)]"
             }`}
           >
             {!loaded && (
@@ -142,7 +139,7 @@ export function VrAvatarTracker({ docked = false }: { docked?: boolean }) {
     <>
       <div ref={sentinelRef} aria-hidden="true" />
       <div className="sticky z-[60] mx-auto w-fit" style={{ top: DOCK_TOP }}>
-        <div data-reveal>{portrait}</div>
+        {portrait}
       </div>
     </>
   );
