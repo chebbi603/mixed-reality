@@ -129,7 +129,7 @@ export function VrAvatarTracker({ docked = false }: { docked?: boolean }) {
 
   if (docked) {
     return (
-      <div className="fixed left-1/2 z-[60] -translate-x-1/2" style={{ top: DOCK_TOP }}>
+      <div className="pointer-events-none fixed left-1/2 z-[60] -translate-x-1/2" style={{ top: DOCK_TOP }}>
         {portrait}
       </div>
     );
@@ -138,7 +138,7 @@ export function VrAvatarTracker({ docked = false }: { docked?: boolean }) {
   return (
     <>
       <div ref={sentinelRef} aria-hidden="true" />
-      <div className="sticky z-[60] mx-auto w-fit" style={{ top: DOCK_TOP }}>
+      <div className="pointer-events-none sticky z-[60] mx-auto w-fit" style={{ top: DOCK_TOP }}>
         {portrait}
       </div>
     </>
