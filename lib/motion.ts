@@ -15,3 +15,6 @@ CustomEase.create("touch", "0.34,1.56,0.64,1");
 
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** --wipe on the black covers (Preloader, RouteCover): where the soft diagonal edge sits. */
+export const WIPE = { covered: "-20%", gone: "120%" };

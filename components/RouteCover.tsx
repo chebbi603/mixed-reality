@@ -1,18 +1,19 @@
 "use client";
 
-// Route change, as in MAC_Portfolio's TransitionContext: the page contracts into a frosted window,
-// the route changes behind the glass, and it opens back out on the next page.
+// Route change: a soft black wipe covers the page, the route changes behind it, and it wipes off again.
+// Going back to the journal (the dock) returns to where you were in it.
 // Lives in the root layout, so it survives the change.
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { BASE_PATH } from "@/lib/basePath";
-import { prefersReducedMotion } from "@/lib/motion";
-import { windowOpen, windowPeek } from "@/lib/pageWindow";
+import { WIPE, prefersReducedMotion } from "@/lib/motion";
 
 export function RouteCover() {
   const cover = useRef<HTMLDivElement | null>(null);
   const leaving = useRef(false);
+  const homeScroll = useRef(0); // where home was left
+  const restore = useRef(false);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -23,39 +24,41 @@ export function RouteCover() {
       if (!a || a.target || a.hasAttribute("download")) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname === location.pathname) return; // external, or same page (#anchors)
-      if (prefersReducedMotion()) return; // let <Link> navigate as usual
       e.preventDefault();
       e.stopPropagation(); // keep <Link> from navigating straight away
       if (leaving.current) return;
       leaving.current = true;
+      if (pathname === "/") homeScroll.current = window.scrollY;
+      restore.current = url.hash === "#journal" && homeScroll.current > 0;
       const to = url.pathname.slice(BASE_PATH.length) + url.search + url.hash;
       gsap.fromTo(
         cover.current,
-        { ...windowOpen(), visibility: "visible" },
-        { ...windowPeek(), duration: 0.46, ease: "move", onComplete: () => router.push(to) },
+        { "--wipe": WIPE.gone, visibility: "visible" },
+        {
+          "--wipe": WIPE.covered,
+          duration: prefersReducedMotion() ? 0 : 0.45,
+          ease: "move",
+          onComplete: () => router.push(to, { scroll: !restore.current }),
+        },
       );
     };
     document.addEventListener("click", onClick, true); // capture: runs before <Link>'s handler
     return () => document.removeEventListener("click", onClick, true);
-  }, [router]);
+  }, [router, pathname]);
 
-  // The new page is mounted: open the window onto it
+  // The new page is mounted: wipe the cover off it
   useEffect(() => {
     if (!leaving.current) return;
     leaving.current = false;
+    if (restore.current) window.scrollTo(0, homeScroll.current);
     gsap.to(cover.current, {
-      ...windowOpen(),
-      duration: 0.58,
+      "--wipe": WIPE.gone,
+      duration: prefersReducedMotion() ? 0 : 0.7,
       ease: "move",
       overwrite: true, // back button pressed while leaving
       onComplete: () => gsap.set(cover.current, { visibility: "hidden" }),
     });
   }, [pathname]);
 
-  return (
-    <div ref={cover} className="route-cover" aria-hidden="true">
-      <div className="preloader-glass" />
-      <div className="preloader-cover" />
-    </div>
-  );
+  return <div ref={cover} className="route-cover" aria-hidden="true" />;
 }

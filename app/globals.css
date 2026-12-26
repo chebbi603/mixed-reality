@@ -728,97 +728,28 @@ a {
   }
 }
 
-/* ---------- Preloader + route change (port of MAC_Portfolio Preloader.css) ---------- */
+/* ---------- Preloader + route change: black, wiped along a soft diagonal edge ---------- */
 .preloader-container,
 .route-cover {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  overflow: hidden;
-  /* The window onto the page: size in % of the screen, centred (lib/pageWindow.ts) */
-  --w: 14%;
-  --h: 0%;
-  --blur: 24px;
-  --tint: 0;
-  --x: calc(50% - var(--w) / 2);
-  --y: calc(50% - var(--h) / 2);
+  background-color: #000;
+  /* What's left sits below and right of the edge */
+  --wipe: -20%;
+  -webkit-mask-image: linear-gradient(135deg, transparent calc(var(--wipe) - 15%), #000 calc(var(--wipe) + 15%));
+  mask-image: linear-gradient(135deg, transparent calc(var(--wipe) - 15%), #000 calc(var(--wipe) + 15%));
 }
 .route-cover {
-  z-index: 10000;
   visibility: hidden;
 }
-
-/* Everything but the window. Black on every page, so the colour holds while the route swaps */
-.preloader-cover {
-  position: absolute;
-  inset: 0;
-  background-color: #000;
-  clip-path: polygon(
-    evenodd,
-    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
-    var(--x) var(--y),
-    calc(100% - var(--x)) var(--y),
-    calc(100% - var(--x)) calc(100% - var(--y)),
-    var(--x) calc(100% - var(--y)),
-    var(--x) var(--y)
-  );
+/* If the scripts never load, don't leave the reader on black */
+.preloader-container {
+  animation: preloader-give-up 0s 8s forwards;
 }
-
-/* The page in the window comes out of a blur */
-.preloader-glass {
-  position: absolute;
-  inset: var(--y) var(--x);
-  -webkit-backdrop-filter: blur(var(--blur));
-  backdrop-filter: blur(var(--blur));
-}
-/* Softens the swap inside the frosted window (RouteCover) */
-.preloader-glass::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: #000;
-  opacity: var(--tint, 0);
-}
-
-/* Beside the window on desktop, so both halves sit in one gaze */
-.preloader-title {
-  position: absolute;
-  top: 50%;
-  left: var(--space-6);
-  right: var(--space-6);
-  transform: translateY(-50%);
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1fr 14vw 1fr;
-  align-items: center;
-  column-gap: var(--space-5);
-  font-family: var(--font-heading);
-  font-size: var(--fs-body-lg);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-}
-.preloader-side--left {
-  grid-column: 1;
-  text-align: right;
-}
-.preloader-side--right {
-  grid-column: 3;
-}
-.preloader-char {
-  display: inline-block;
-}
-
-@media (max-width: 900px) {
-  /* Right above the window (which opens to 46% tall, top edge at 27%) */
-  .preloader-title {
-    top: calc(27% - var(--space-4));
-    transform: translateY(-100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.2em;
+@keyframes preloader-give-up {
+  to {
+    visibility: hidden;
   }
 }
 
